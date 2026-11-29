@@ -7,10 +7,11 @@ import sys
 import typing as t
 
 if t.TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from docutils import nodes
     from sphinx import addnodes
     from sphinx.application import Sphinx
-    from sphinx.domains.python import PythonDomain
     from sphinx.environment import BuildEnvironment
 
 from gp_sphinx.config import make_linkcode_resolve, merge_sphinx_config
@@ -81,12 +82,12 @@ class CsvLexer(RegexLexer):
     """
 
     name = "Csv"
-    aliases: t.ClassVar = [
+    aliases: t.ClassVar[Sequence[str]] = [
         "csv",
         "comma-separated",
         "comma-separated-values",
     ]
-    filenames: t.ClassVar[list[str]] = ["*.csv"]
+    filenames: t.ClassVar[Sequence[str]] = ["*.csv"]
 
     csv_pattern: str = r"(,)((\".*\")|[^,\n]*)"
 
@@ -139,8 +140,12 @@ class TsvLexer(CsvLexer):
     tsv_pattern = r"([ \t]+)([^[\t\n]*)"
 
     name = "Tsv"
-    aliases: t.ClassVar[list[str]] = ["tsv", "tab-separated", "tab-separated-values"]
-    filenames: t.ClassVar[list[str]] = ["*.tsv"]
+    aliases: t.ClassVar[Sequence[str]] = [
+        "tsv",
+        "tab-separated",
+        "tab-separated-values",
+    ]
+    filenames: t.ClassVar[Sequence[str]] = ["*.tsv"]
 
     tokens: t.ClassVar = {
         "root": [
@@ -200,9 +205,8 @@ def _on_missing_class_reference(
         return None
     from sphinx.util.nodes import make_refnode
 
-    py_domain: PythonDomain = env.get_domain("py")  # type: ignore[assignment]
     target = node.get("reftarget", "")
-    matches = py_domain.find_obj(env, "", "", target, None, 1)
+    matches = env.domains.python_domain.find_obj(env, "", "", target, None, 1)
     if not matches:
         return None
     _name, obj_entry = matches[0]
