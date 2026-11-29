@@ -122,6 +122,7 @@ def expand_kAlternateTotalStrokes(
 
     for val in value:
         strokes: int | None
+        sources: list[kAlternateTotalStrokesLiteral]
         if ":" in val:
             strokes_, unexploded_sources = val.split(":", maxsplit=1)
             strokes = int(strokes_)
@@ -646,21 +647,19 @@ def expand_kCheungBauer(
         re.VERBOSE,
     )
 
-    expanded: Sequence[str | kCheungBauerDict] = value.copy()
-    assert isinstance(expanded, list)
+    expanded: list[kCheungBauerDict] = []
 
-    for i, v in enumerate(value):
+    for v in value:
         m = pattern.match(v)
         assert m is not None
 
-        g = m.groupdict()
-        assert g is not None
-
-        expanded[i] = kCheungBauerDict(
-            radical=int(m["radical"]),
-            strokes=int(m["strokes"]),
-            cangjie=m["cangjie"] or None,
-            readings=m["readings"].split(","),
+        expanded.append(
+            kCheungBauerDict(
+                radical=int(m["radical"]),
+                strokes=int(m["strokes"]),
+                cangjie=m["cangjie"] or None,
+                readings=m["readings"].split(","),
+            ),
         )
     return expanded
 
@@ -683,24 +682,20 @@ def expand_kRSAdobe_Japan1_6(value: list[str]) -> list[kRSAdobe_Japan1_6Dict]:
     """,
         re.VERBOSE,
     )
-    expanded: Sequence[str | kRSAdobe_Japan1_6Dict] = value.copy()
-    assert isinstance(expanded, list)
-
-    for i, v in enumerate(value):
-        m = pattern.match(v)
-        assert m is not None
-
-        g = m.groupdict()
-        assert g is not None
-
-        expanded[i] = kRSAdobe_Japan1_6Dict(
-            {
-                "type": g["type"],
-                "cid": int(g["cid"]),
-                "radical": int(g["radical"]),
-                "strokes": int(g["strokes"]),
-                "strokes-residue": int(g["strokes_residue"]),
-            },
+    expanded: list[kRSAdobe_Japan1_6Dict] = []
+    for v in value:
+        match = pattern.match(v)
+        assert match is not None
+        expanded.append(
+            kRSAdobe_Japan1_6Dict(
+                {
+                    "type": match["type"],
+                    "cid": int(match["cid"]),
+                    "radical": int(match["radical"]),
+                    "strokes": int(match["strokes"]),
+                    "strokes-residue": int(match["strokes_residue"]),
+                },
+            ),
         )
     return expanded
 
@@ -736,22 +731,18 @@ def expand_kCihaiT(value: list[str]) -> list[kCihaiTDict]:
     """,
         re.VERBOSE,
     )
-    expanded: Sequence[str | kCihaiTDict] = value.copy()
-    assert isinstance(expanded, list)
+    expanded: list[kCihaiTDict] = []
 
-    for i, v in enumerate(value):
+    for v in value:
         m = pattern.match(v)
         assert m is not None
 
-        g = m.groupdict()
-        assert g is not None
-
-        expanded[i] = kCihaiTDict(
-            {
-                "page": int(m["page"]),
-                "row": int(m["row"]),
-                "character": int(m["character"]),
-            },
+        expanded.append(
+            kCihaiTDict(
+                page=int(m["page"]),
+                row=int(m["row"]),
+                character=int(m["character"]),
+            ),
         )
     return expanded
 
@@ -776,12 +767,7 @@ def expand_kIICore(
     value: list[str],
 ) -> list[kIICoreDict]:
     """Expand kIICore field."""
-    expanded: Sequence[str | kIICoreDict] = value.copy()
-    assert isinstance(expanded, list)
-
-    for i, v in enumerate(value):
-        expanded[i] = kIICoreDict(priority=v[0], sources=list(v[1:]))
-    return expanded
+    return [kIICoreDict(priority=v[0], sources=list(v[1:])) for v in value]
 
 
 class kDaeJaweonDict(t.TypedDict):
@@ -831,22 +817,12 @@ def expand_kDaeJaweon(value: str) -> kDaeJaweonDict:
 
 def expand_kIRGKangXi(value: list[str]) -> list[kDaeJaweonDict]:
     """Expand kIRGKangXi field."""
-    expanded: Sequence[str | kDaeJaweonDict] = value.copy()
-    assert isinstance(expanded, list)
-
-    for i, v in enumerate(value):
-        expanded[i] = expand_kDaeJaweon(v)
-    return expanded
+    return [expand_kDaeJaweon(v) for v in value]
 
 
 def expand_kIRGDaeJaweon(value: list[str]) -> list[kDaeJaweonDict]:
     """Expand kIRGDaeJaweon field."""
-    expanded: Sequence[str | kDaeJaweonDict] = value.copy()
-    assert isinstance(expanded, list)
-
-    for i, v in enumerate(value):
-        expanded[i] = expand_kDaeJaweon(v)
-    return expanded
+    return [expand_kDaeJaweon(v) for v in value]
 
 
 class kFennDict(t.TypedDict):
@@ -875,17 +851,14 @@ def expand_kFenn(value: list[str]) -> list[kFennDict]:
     """,
         re.VERBOSE,
     )
-    expanded: Sequence[str | kFennDict] = value.copy()
-    assert isinstance(expanded, list)
+    expanded: list[kFennDict] = []
 
-    for i, v in enumerate(value):
+    for v in value:
         m = pattern.match(v)
         assert m is not None
-        g = m.groupdict(v)
-        assert g is not None
 
-        expanded[i] = kFennDict(
-            {"phonetic": g["phonetic"], "frequency": g["frequency"]},
+        expanded.append(
+            kFennDict(phonetic=m["phonetic"], frequency=m["frequency"]),
         )
     return expanded
 
@@ -915,17 +888,14 @@ def expand_kHanyuPinlu(value: list[str]) -> list[kHanyuPinluDict]:
     """,
         re.VERBOSE,
     )
-    expanded: Sequence[str | kHanyuPinluDict] = value.copy()
-    assert isinstance(expanded, list)
+    expanded: list[kHanyuPinluDict] = []
 
-    for i, v in enumerate(value):
+    for v in value:
         m = pattern.match(v)
         assert m is not None
-        g = m.groupdict()
-        assert g is not None
 
-        expanded[i] = kHanyuPinluDict(
-            {"phonetic": g["phonetic"], "frequency": int(g["frequency"])},
+        expanded.append(
+            kHanyuPinluDict(phonetic=m["phonetic"], frequency=int(m["frequency"])),
         )
     return expanded
 
@@ -1033,12 +1003,11 @@ class kSBGYDict(t.TypedDict):
 
 def expand_kSBGY(value: list[str]) -> list[kSBGYDict]:
     """Expand kSBGY field."""
-    expanded: Sequence[str | kSBGYDict] = value.copy()
-    assert isinstance(expanded, list)
+    expanded: list[kSBGYDict] = []
 
-    for i, v in enumerate(value):
+    for v in value:
         vals = v.split(".")
-        expanded[i] = kSBGYDict(page=int(vals[0]), character=int(vals[1]))
+        expanded.append(kSBGYDict(page=int(vals[0]), character=int(vals[1])))
     return expanded
 
 
@@ -1133,18 +1102,17 @@ def _expand_kRSGeneric(value: list[str]) -> list[kRSGenericDict]:
     """,
         re.VERBOSE,
     )
-    expanded: Sequence[str | kRSGenericDict] = value.copy()
-    assert isinstance(expanded, list)
+    expanded: list[kRSGenericDict] = []
 
-    for i, v in enumerate(value):
+    for v in value:
         m = pattern.match(v)
         assert m is not None
-        g = m.groupdict()
-        assert g is not None
-        expanded[i] = kRSGenericDict(
-            radical=int(g["radical"]),
-            strokes=int(g["strokes"]),
-            simplified=get_krs_simplified_type(g["simplified"]),
+        expanded.append(
+            kRSGenericDict(
+                radical=int(m["radical"]),
+                strokes=int(m["strokes"]),
+                simplified=get_krs_simplified_type(m["simplified"]),
+            ),
         )
     return expanded
 
@@ -1229,21 +1197,20 @@ def expand_kGSR(value: list[str]) -> list[kGSRDict]:
         re.VERBOSE,
     )
 
-    expanded: Sequence[str | kGSRDict] = value.copy()
-    assert isinstance(expanded, list)
+    expanded: list[kGSRDict] = []
 
-    for i, v in enumerate(value):
+    for v in value:
         m = pattern.match(v)
         assert m is not None
 
-        g = m.groupdict()
-        assert g is not None
-        expanded[i] = kGSRDict(
-            {
-                "set": int(g["set"]),
-                "letter": g["letter"],
-                "apostrophe": g["apostrophe"] == "'",
-            },
+        expanded.append(
+            kGSRDict(
+                {
+                    "set": int(m["set"]),
+                    "letter": m["letter"],
+                    "apostrophe": m["apostrophe"] == "'",
+                },
+            ),
         )
     return expanded
 
@@ -1268,15 +1235,16 @@ class kCheungBauerIndexDict(t.TypedDict):
 
 def expand_kCheungBauerIndex(
     value: list[str],
-) -> list[str | kCheungBauerIndexDict]:
+) -> list[kCheungBauerIndexDict]:
     """Expand kCheungBauerIndex field."""
-    expanded: Sequence[str | kCheungBauerIndexDict] = value.copy()
-    assert isinstance(expanded, list)
+    expanded: list[kCheungBauerIndexDict] = []
 
-    for i, v in enumerate(value):
+    for v in value:
         m = v.split(".")
         assert len(m) == 2
-        expanded[i] = kCheungBauerIndexDict({"page": int(m[0]), "character": int(m[1])})
+        expanded.append(
+            kCheungBauerIndexDict({"page": int(m[0]), "character": int(m[1])}),
+        )
     return expanded
 
 
