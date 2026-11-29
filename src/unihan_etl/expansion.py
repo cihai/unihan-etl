@@ -210,21 +210,19 @@ def expand_kHanYu(value: list[str]) -> list[kLocationDict]:
     """,
         re.VERBOSE,
     )
-    expanded: Sequence[str | kLocationDict] = value.copy()
-    assert isinstance(expanded, list)
+    expanded: list[kLocationDict] = []
 
-    for i, v in enumerate(value):
+    for v in value:
         m = pattern.match(v)
         assert m is not None
 
-        g = m.groupdict()
-        assert g is not None
-
-        expanded[i] = kLocationDict(
-            volume=int(m["volume"]),
-            page=int(m["page"]),
-            character=int(m["character"]),
-            virtual=int(m["virtual"]),
+        expanded.append(
+            kLocationDict(
+                volume=int(m["volume"]),
+                page=int(m["page"]),
+                character=int(m["character"]),
+                virtual=int(m["virtual"]),
+            )
         )
     return expanded
 
@@ -241,21 +239,19 @@ def expand_kIRGHanyuDaZidian(value: list[str]) -> list[kLocationDict]:
         re.VERBOSE,
     )
 
-    expanded: Sequence[str | kLocationDict] = value.copy()
-    assert isinstance(expanded, list)
+    expanded: list[kLocationDict] = []
 
-    for i, v in enumerate(value):
+    for v in value:
         m = pattern.match(v)
         assert m is not None
 
-        g = m.groupdict()
-        assert g is not None
-
-        expanded[i] = kLocationDict(
-            volume=int(m["volume"]),
-            page=int(m["page"]),
-            character=int(m["character"]),
-            virtual=int(m["virtual"]),
+        expanded.append(
+            kLocationDict(
+                volume=int(m["volume"]),
+                page=int(m["page"]),
+                character=int(m["character"]),
+                virtual=int(m["virtual"]),
+            )
         )
     return expanded
 
@@ -497,13 +493,13 @@ class kHanyuPinyinDict(t.TypedDict):
 
     Attributes
     ----------
-    locations : kLocationDict
+    locations : list[kLocationDict]
         Hanyu Da Zidian position(s) the readings are given at.
     readings : list[str]
         Pīnyīn readings from after the colon.
     """
 
-    locations: kLocationDict
+    locations: list[kLocationDict]
     readings: list[str]
 
 
@@ -511,39 +507,12 @@ def expand_kHanyuPinyin(
     value: list[str],
 ) -> list[kHanyuPinyinDict]:
     """Expand kHanyuPinyin field."""
-    location_pattern = re.compile(
-        r"""
-        (?P<volume>[1-8])
-        (?P<page>[0-9]{4})\.
-        (?P<character>[0-3][0-9])
-        (?P<virtual>[0-3])
-    """,
-        re.VERBOSE,
-    )
-
-    expanded: Sequence[str | kHanyuPinyinDict] = value.copy()
-    assert isinstance(expanded, list)
-
-    for i, val in enumerate(value):
-        v = [s.split(",") for s in val.split(":")]
-        expanded[i] = kHanyuPinyinPreDict(locations=v[0], readings=v[1])
-
-        for n, loc in enumerate(expanded[i]["locations"]):
-            m = location_pattern.match(loc)
-            assert m is not None
-            g = m.groupdict()
-            assert g is not None
-
-            expanded[i]["locations"][n] = kLocationDict(
-                volume=int(g["volume"]),
-                page=int(g["page"]),
-                character=int(g["character"]),
-                virtual=int(g["virtual"]),
-            )
-        expanded[i] = kHanyuPinyinDict(
-            locations=expanded[i]["locations"],
-            readings=expanded[i]["readings"],
-        )
+    expanded: list[kHanyuPinyinDict] = []
+    for entry in value:
+        fields = entry.split(":")
+        readings = fields[1].split(",")
+        locations = expand_kHanYu(fields[0].split(","))
+        expanded.append(kHanyuPinyinDict(locations=locations, readings=readings))
     return expanded
 
 
@@ -578,13 +547,13 @@ class kXHC1983Dict(t.TypedDict):
 
     Attributes
     ----------
-    locations : kXHC1983LocationDict
+    locations : list[kXHC1983LocationDict]
         Dictionary position(s) the reading is given at.
     reading : str
         Pīnyīn reading, taken from after the colon.
     """
 
-    locations: kXHC1983LocationDict
+    locations: list[kXHC1983LocationDict]
     reading: str
 
 
@@ -620,30 +589,23 @@ def expand_kXHC1983(
         re.VERBOSE,
     )
 
-    expanded: Sequence[str | kXHC1983Dict] = value.copy()
-    assert isinstance(expanded, list)
-
-    for i, v in enumerate(value):
-        vals = v.split(":")
-        expanded[i] = kXHC1983PreDict(locations=vals[0].split(","), reading=vals[1])
-
-        for n, loc in enumerate(expanded[i]["locations"]):
-            m = pattern.match(loc)
-            assert m is not None
-
-            g = m.groupdict()
-            assert g is not None
-
-            expanded[i]["locations"][n] = kXHC1983LocationDict(
-                page=int(g["page"]),
-                character=int(g["character"]),
-                entry=int(g["entry"]),
-                substituted=g["substituted"] == "*",
+    expanded: list[kXHC1983Dict] = []
+    for entry in value:
+        fields = entry.split(":")
+        reading = fields[1]
+        locations: list[kXHC1983LocationDict] = []
+        for reference in fields[0].split(","):
+            match = pattern.match(reference)
+            assert match is not None
+            locations.append(
+                kXHC1983LocationDict(
+                    page=int(match["page"]),
+                    character=int(match["character"]),
+                    entry=int(match["entry"]),
+                    substituted=match["substituted"] == "*",
+                ),
             )
-        expanded[i] = kXHC1983Dict(
-            locations=expanded[i]["locations"],
-            reading=expanded[i]["reading"],
-        )
+        expanded.append(kXHC1983Dict(locations=locations, reading=reading))
     return expanded
 
 
