@@ -323,8 +323,8 @@ def download(
 
 def load_data(
     files: Sequence[pathlib.Path | str],
-) -> fileinput.FileInput[t.Any]:
-    """Extract zip and process information into CSV's.
+) -> fileinput.FileInput[str]:
+    """Read UTF-8 lines from the UNIHAN files in order.
 
     Parameters
     ----------
@@ -332,13 +332,13 @@ def load_data(
 
     Returns
     -------
-    str :
-        combined data from files
+    fileinput.FileInput
+        Iterator over lines from the supplied files.
     """
     log.info(f"Loading data: {', '.join([str(s) for s in files])}")
     raw_data = fileinput.FileInput(
         files=files,
-        openhook=fileinput.hook_encoded("utf-8"),
+        encoding="utf-8",
     )
     log.info("Done loading data.")
 

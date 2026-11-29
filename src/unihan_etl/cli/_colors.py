@@ -162,7 +162,7 @@ class Colors:
         if os.environ.get("NO_COLOR"):
             return False
 
-        return sys.stdout.isatty()
+        return bool(sys.stdout.isatty())
 
     def _colorize(
         self, text: str, fg: str, bold: bool = False, dim: bool = False
