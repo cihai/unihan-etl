@@ -56,10 +56,10 @@ a test, are in
 Before claiming a test or a gate works, show it failing. A gate that has
 never been red is an assumption.
 
-CI (`.github/workflows/tests.yml`) runs `ruff check`, `ruff format --check`,
-`ty check .`, and `py.test --cov=./ --cov-report=xml` on every push and pull
-request across Python 3.11, 3.12, 3.14, and 3.15 (3.13 is not in the
-matrix); it is the order of record.
+CI runs these gates on Python 3.11, 3.12, 3.14, and 3.15. Each job sets
+`UV_PYTHON` to its matrix version for dependency installation and tests,
+and passes that version to ty with `--python-version`. Locally,
+`uv run ty check .` targets the minimum version in `requires-python`.
 
 ## Tests
 
