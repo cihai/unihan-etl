@@ -432,7 +432,7 @@ $ cd unihan-etl
 
 See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for this repository's setup and gates.
 [Bootstrap your environment and learn more about contributing](https://cihai.git-pull.com/contributing/)
-to any cihai project: the suite shares `pytest`, `sphinx`, `mypy`, `ruff`, `tmuxp`, and file watcher
+to any cihai project: the suite shares `pytest`, `sphinx`, `ruff`, `tmuxp`, and file watcher
 helpers (e.g. `entr(1)`) across repositories.
 
 ## More information

@@ -56,7 +56,6 @@ conf = merge_sphinx_config(
             "https://typing-extensions.readthedocs.io/en/latest/",
             None,
         ),
-        "mypy": ("https://mypy.readthedocs.io/en/stable/", None),
         "pytest": ("https://docs.pytest.org/en/stable/", None),
         "sqlalchemy": ("https://docs.sqlalchemy.org/en/20/", None),
     },

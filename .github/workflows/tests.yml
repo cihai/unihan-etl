@@ -35,8 +35,8 @@ jobs:
       - name: Format with ruff format
         run: uv run ruff format . --check
 
-      - name: Lint with mypy
-        run: uv run mypy .
+      - name: Type-check with ty
+        run: uv run ty check .
 
       - name: Test with pytest
         run: uv run py.test --cov=./ --cov-report=xml

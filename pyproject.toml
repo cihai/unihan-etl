@@ -92,7 +92,7 @@ dev = [
   "pytest-cov",
   # Lint
   "ruff>=0.17.3",
-  "mypy",
+  "ty==0.0.113",
   # Typings
   "types-appdirs",
   "types-docutils",
@@ -162,23 +162,14 @@ sphinx-gp-sitemap = false
 sphinx-gp-theme = false
 sphinx-ux-autodoc-layout = false
 sphinx-ux-badges = false
+# Let contributors sync the pinned checker during the release cooldown.
+ty = false
 
-[tool.mypy]
-strict = true
-python_version = "3.11"
-files = [
-  "src/",
-  "tests/",
-]
-[[tool.mypy.overrides]]
-module = [
-  "zhon.*",
-  "docutils",
-  "docutils.*",
-  "pygments",
-  "pygments.*",
-]
-ignore_missing_imports = true
+[tool.ty.rules]
+dynamic-function-decorator-return = "error"
+missing-type-argument = "error"
+possibly-unresolved-reference = "warn"
+unsound-return = "error"
 
 [tool.coverage.run]
 branch = true
@@ -218,6 +209,8 @@ extend-select = [
   "I", # isort
   "UP", # pyupgrade
   "A", # flake8-builtins
+  "ANN0", # require parameter annotations
+  "ANN2", # require return annotations
   "B", # flake8-bugbear
   "C4", # flake8-comprehensions
   "COM", # flake8-commas

@@ -33,13 +33,12 @@ $ uv run ruff check . --fix --show-fixes
 Type-check:
 
 ```console
-$ uv run mypy .
+$ uv run ty check .
 ```
 
-`mypy` runs in strict mode. `[tool.mypy]` in `pyproject.toml` sets `files =
-["src/", "tests/"]`, but the `.` argument to `mypy .` above overrides that
-setting, so the gate actually type-checks everything under the repo root,
-including `docs/conf.py`.
+[ty](https://docs.astral.sh/ty/) checks Python files under the repository
+root, including tests, pytest fixtures, and `docs/conf.py`. Ruff requires
+parameter and return annotations.
 
 Test:
 
@@ -58,7 +57,7 @@ Before claiming a test or a gate works, show it failing. A gate that has
 never been red is an assumption.
 
 CI (`.github/workflows/tests.yml`) runs `ruff check`, `ruff format --check`,
-`mypy .`, and `py.test --cov=./ --cov-report=xml` on every push and pull
+`ty check .`, and `py.test --cov=./ --cov-report=xml` on every push and pull
 request across Python 3.11, 3.12, 3.14, and 3.15 (3.13 is not in the
 matrix); it is the order of record.
 
