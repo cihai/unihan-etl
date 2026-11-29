@@ -472,15 +472,12 @@ def expand_kSMSZD2003Readings(
 
 
 class kHanyuPinyinPreDict(t.TypedDict):
-    """kHanyuPinyin predicate mapping.
-
-    Staging shape held while a kHanyuPinyin value is being split apart.
+    """Pīnyīn readings with raw or parsed Hanyu Da Zidian references.
 
     Attributes
     ----------
     locations : Sequence[str | kLocationDict]
-        Hanyu Da Zidian references from before the colon, each a raw string
-        until it is replaced by its parsed :class:`kLocationDict`.
+        Each position can be a source string or a parsed :class:`kLocationDict`.
     readings : list[str]
         Pīnyīn readings from after the colon.
     """
@@ -559,15 +556,12 @@ class kXHC1983Dict(t.TypedDict):
 
 
 class kXHC1983PreDict(t.TypedDict):
-    """kXHC1983 predicate mapping.
-
-    Staging shape held while a kXHC1983 value is being split apart.
+    """An XHC reading with raw references or a single parsed position.
 
     Attributes
     ----------
     locations : list[str] | kXHC1983LocationDict
-        Location references from before the colon, each a raw string until it
-        is replaced by its parsed :class:`kXHC1983LocationDict`.
+        Source strings from before the colon, or one parsed dictionary position.
     reading : str
         Pīnyīn reading from after the colon.
     """
