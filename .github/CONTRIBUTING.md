@@ -8,7 +8,8 @@ How this project writes prose — README, `CHANGES`, release notes, commit
 messages, CLI help text, error messages, docstrings, and source comments — is
 set out separately in [WRITING.md](WRITING.md). Read that before changing
 any of it. The constraints every change is held to, and the map of what is
-where, are in [AGENTS.md](../AGENTS.md).
+where, are in [AGENTS.md](../AGENTS.md); architectural ownership and review
+criteria are in [REVIEW.md](../REVIEW.md).
 
 ## Getting set up
 
@@ -52,6 +53,13 @@ Documentation is a gate, not a courtesy. Examples in docstrings, pages under
 is the proof. Which blocks qualify, and the one mistake that silently removes
 a test, are in
 [WRITING.md](WRITING.md#documented-examples-that-run).
+
+Check declared upstream workarounds in `.github/workarounds.toml` against
+`uv.lock`:
+
+```console
+$ PYTHONDONTWRITEBYTECODE=1 uv run python -B scripts/check_workarounds.py
+```
 
 Before claiming a test or a gate works, show it failing. A gate that has
 never been red is an assumption.
@@ -102,6 +110,32 @@ When stuck after a few failed attempts on a test or a gate: stop, strip to a
 minimal reproduction, capture the exact error, and write down what has been
 tried before continuing — repeated attempts with escalating complexity are a
 sign to reset, not push through.
+
+### Verifying test bite
+
+For bug fixes and behavioral changes, restore modified non-test production
+files to `origin/master` (or `<pre_fix_head>` when fixing a defect introduced
+earlier in the same pull request) and remove newly added production files
+temporarily, confirm `pytest` fails inside the real owner call, then restore
+`HEAD` and run the suite:
+
+```console
+$ mapfile -t mod_py < <(
+    git diff --name-only -M --diff-filter=MDR origin/master..HEAD -- '*.py' |
+      rg -v '(^|/)tests?/|(^|/)conftest\.py$|(^|/)test_[^/]*\.py$|_test\.py$'
+  ) &&
+  mapfile -t add_py < <(
+    git diff --name-only -M --diff-filter=A origin/master..HEAD -- '*.py' |
+      rg -v '(^|/)tests?/|(^|/)conftest\.py$|(^|/)test_[^/]*\.py$|_test\.py$'
+  ) &&
+  test -n "${mod_py[*]}${add_py[*]}" &&
+  { [ -z "${mod_py[*]}" ] ||
+      git restore --source=origin/master --worktree -- "${mod_py[@]}"; } &&
+  { [ -z "${add_py[*]}" ] || rm -f -- "${add_py[@]}"; } &&
+  ! uv run pytest -x &&
+  git restore --source=HEAD --worktree -- "${mod_py[@]}" "${add_py[@]}" &&
+  uv run pytest
+```
 
 ## Logging
 
