@@ -37,16 +37,8 @@ keywords = [
   "dictionary",
   "dataset",
 ]
-homepage = "https://unihan-etl.git-pull.com"
 readme = "README.md"
 
-packages = [
-  { include = "*", from = "src" },
-]
-include = [
-  { path = "tests", format = "sdist" },
-  { path = "type_stubs", format = "sdist" },
-]
 dependencies = [
   "unicodecsv",
   "appdirs",
@@ -58,10 +50,11 @@ dependencies = [
 unihan-etl = "unihan_etl.cli:cli"
 
 [project.urls]
-"Bug Tracker" = "https://github.com/cihai/unihan-etl/issues"
+Homepage = "https://unihan-etl.git-pull.com"
 Documentation = "https://unihan-etl.git-pull.com"
 Repository = "https://github.com/cihai/unihan-etl"
-Changes = "https://github.com/cihai/unihan-etl/blob/master/CHANGES"
+Changelog = "https://unihan-etl.git-pull.com/history.html"
+Issues = "https://github.com/cihai/unihan-etl/issues"
 
 [project.optional-dependencies]
 xdist = [
