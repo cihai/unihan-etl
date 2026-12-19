@@ -157,6 +157,8 @@ sphinx-ux-autodoc-layout = false
 sphinx-ux-badges = false
 # Let contributors sync the pinned checker during the release cooldown.
 ty = false
+# Adopt ruff releases immediately, bypassing the global cooldown.
+ruff = false
 
 [tool.ty.rules]
 dynamic-function-decorator-return = "error"
