@@ -9,8 +9,8 @@ unihan-etl models one UNIHAN release: its fields, the file each one is in, and
 how each value splits. `unihan.py`, next to this file, compares that model with
 what unicode.org publishes. It never writes to the checkout.
 
-Needs `uv`, `git`, and network access to unicode.org. Paths and commands are
-relative to the repository root.
+Needs `uv`, `git`, and network access to unicode.org. Commands run from the
+repository root.
 
 ## Find the release this checkout models
 
@@ -69,33 +69,31 @@ Use `draft` as the version to preview the next release.
 
 ## Update to a new release
 
+Each file in `references/` is a model of one thing to write, worked on Unicode
+16.0. Copy its shape and level of detail. Take the facts from `diff`, `notes`
+and `rows` for the release in hand. Update one version at a time, so every
+change is credited to the right one.
+
 1. **Scope it.** The pull request template asks for an issue first. Draft one
-   like [#305](https://github.com/cihai/unihan-etl/issues/305): fields added and
-   removed per version, each removal linked to the decision `diff` prints.
-   Update one version at a time, so every change is credited to the right one.
+   like [scoping-issue.md](references/scoping-issue.md).
 
 2. **Fix existing defects in their own commits** before starting on fields.
 
-3. **Commit one field at a time**, with every file it touches together, as
-   [`189798f`](https://github.com/cihai/unihan-etl/commit/189798f) does:
-   - `src/unihan_etl/constants.py`: `UNIHAN_MANIFEST`, under the file `diff`
-     names, and a delimiter list if the field is space-delimited.
-   - `src/unihan_etl/expansion.py`: an `expand_<field>` with a doctest, if the
-     value has parts.
-   - `src/unihan_etl/data_files/quick/`: the header line and real rows.
-   - `datapackage.json`.
-   - `tests/test_expansion.py`: cases built from real rows, like
-     `EXPAND_KRSUNIHAN_FIXTURES`. For a removed field, delete its cases.
-
-   Get rows from the release, one per distinct form of the value:
+3. **Commit one field at a time**, with every file it touches together, like
+   [add-field.md](references/add-field.md) or
+   [remove-field.md](references/remove-field.md). Get rows for the tests from
+   the release, one per distinct form of the value:
 
    ```console
    $ uv run --frozen python .agents/skills/update-unihan/unihan.py rows latest kJapaneseOldVariant
    ```
 
 4. **Handle changed fields** from `diff`:
-   - `syntax`: make the expander accept every `+` line. `check` only proves the
+   - `syntax`: make the expander accept every `+` line, like
+     [change-field.md](references/change-field.md). `check` only proves the
      forms the data already uses.
+   - `moved`: list the field under its new file in `UNIHAN_MANIFEST`, and move
+     its header line and rows in the quick test data.
    - `delimiter N/A -> space`: add the field to `SPACE_DELIMITED_LIST_FIELDS`.
      Its export turns from a string into a list, so list it as breaking.
    - `delimiter space -> N/A`: keep exporting a list. Turning it into a string
@@ -108,18 +106,9 @@ Use `draft` as the version to preview the next release.
    $ uv run --frozen python .agents/skills/update-unihan/unihan.py bite kFanqie
    ```
 
-6. **Record it.**
-   - `CHANGES`: follow the 0.35.0 entry in that file, without its lead
-     paragraph while unreleased. Removals go under `### Breaking changes`.
-   - `README.md`: version, date, and the pinned `tr38-NN.html` link, as in
-     [`9153fdf`](https://github.com/cihai/unihan-etl/commit/9153fdf).
-   - Commit messages: the shape of
-     [`7d04ce8`](https://github.com/cihai/unihan-etl/commit/7d04ce8), plus the
-     decision link, as in
-     [`f399425`](https://github.com/cihai/unihan-etl/commit/f399425).
-   - Pull request: the per-field sections of
-     [#330](https://github.com/cihai/unihan-etl/pull/330) and the table of
-     [#343](https://github.com/cihai/unihan-etl/pull/343), inside the template.
+6. **Record it** in `CHANGES` and `README.md`, like
+   [changelog.md](references/changelog.md), then describe the pull request like
+   [pull-request.md](references/pull-request.md).
 
 7. **Finish** when `check latest` reports no problems, `export latest` passes
    both with and without the changed fields named, and the gates in
