@@ -67,12 +67,16 @@ $ uv run --frozen python .agents/skills/update-unihan/unihan.py diff 17.0.0 late
 
 Use `draft` as the version to preview the next release.
 
+[tr38.md](references/tr38.md) shows how to read the pages behind these commands:
+which revision is which, what each row of a property table decides here, and how
+a value describes its character. Read it before writing or changing an expander.
+
 ## Update to a new release
 
-Each file in `references/` is a model of one thing to write, worked on Unicode
-16.0. Copy its shape and level of detail. Take the facts from `diff`, `notes`
-and `rows` for the release in hand. Update one version at a time, so every
-change is credited to the right one.
+The files linked below are models of what to write, worked on Unicode 16.0. Copy
+their shape and level of detail. Take the facts from `diff`, `notes` and `rows`
+for the release in hand. Update one version at a time, so every change is
+credited to the right one.
 
 1. **Scope it.** The pull request template asks for an issue first. Draft one
    like [scoping-issue.md](references/scoping-issue.md).
