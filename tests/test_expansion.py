@@ -22,6 +22,13 @@ def test_expands_spaces(unihan_quick_expanded_data: ExpandedData) -> None:
                 assert isinstance(item[field], list)
 
 
+def test_delimited_fields_are_in_manifest() -> None:
+    """Every field with a delimiter rule is a field unihan-etl exports."""
+    delimited = {*constants.CUSTOM_DELIMITED_FIELDS, *constants.SPACE_DELIMITED_FIELDS}
+
+    assert delimited <= set(constants.UNIHAN_FIELDS)
+
+
 def test_expand_kCantonese(unihan_quick_expanded_data: ExpandedData) -> None:
     """Test expansion of kCantonese."""
     item = next(i for i in unihan_quick_expanded_data if i["ucn"] == "U+342B")
@@ -1903,3 +1910,61 @@ def test_expand_kFanqie(
     """Test expansion of kFanqie."""
     item = next(i for i in unihan_quick_expanded_data if i["ucn"] == ucn)
     assert item["kFanqie"] == expected
+
+
+class ExpandSpaceListFixture(t.NamedTuple):
+    """Fixture for test_expand_space_list."""
+
+    test_id: str
+    ucn: str
+    field: str
+    fieldval: str
+    expected: list[str]
+
+
+EXPAND_SPACE_LIST_FIXTURES: list[ExpandSpaceListFixture] = [
+    # U+34B7	kLau	1182 1183
+    ExpandSpaceListFixture(
+        test_id="kLau-two-values",
+        ucn="U+34B7",
+        field="kLau",
+        fieldval="1182 1183",
+        expected=["1182", "1183"],
+    ),
+    # U+4E00	kLau	3341
+    ExpandSpaceListFixture(
+        test_id="kLau-one-value",
+        ucn="U+4E00",
+        field="kLau",
+        fieldval="3341",
+        expected=["3341"],
+    ),
+    # U+5200	kTayNumeric	1
+    ExpandSpaceListFixture(
+        test_id="kTayNumeric-one-value",
+        ucn="U+5200",
+        field="kTayNumeric",
+        fieldval="1",
+        expected=["1"],
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ExpandSpaceListFixture._fields,
+    EXPAND_SPACE_LIST_FIXTURES,
+    ids=[f.test_id for f in EXPAND_SPACE_LIST_FIXTURES],
+)
+def test_expand_space_list(
+    unihan_quick_expanded_data: ExpandedData,
+    test_id: str,
+    ucn: str,
+    field: str,
+    fieldval: str,
+    expected: list[str],
+) -> None:
+    """A space-delimited field expands to a list, even with one value."""
+    item = next(i for i in unihan_quick_expanded_data if i["ucn"] == ucn)
+    assert item[field] == expected
+
+    assert expansion.expand_field(field, fieldval) == expected

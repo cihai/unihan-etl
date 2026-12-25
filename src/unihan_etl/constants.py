@@ -201,7 +201,7 @@ SPACE_DELIMITED_LIST_FIELDS = (
     "kKorean",
     "kKoreanEducationHanja",
     "kKoreanName",
-    "kLua",
+    "kLau",
     "kMainlandTelegraph",
     "kMatthews",
     "kMeyerWempe",
