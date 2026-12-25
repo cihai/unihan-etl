@@ -548,7 +548,7 @@ def command_diff(args: argparse.Namespace) -> int:
         print(f"removed    {field}: {new.removals.get(field, 'no decision linked')}")
     for field in sorted(before.keys() & after.keys()):
         a, b = before[field], after[field]
-        if a.file != b.file:
+        if "?" not in {a.file, b.file} and a.file != b.file:
             print(f"moved      {field}: {a.file} -> {b.file}")
         if a.delimiter != b.delimiter:
             print(f"delimiter  {field}: {a.delimiter} -> {b.delimiter}")
@@ -571,7 +571,11 @@ def shape(value: str) -> str:
             return "9"
         return "a" if char.isalpha() else char
 
-    return "".join(key for key, _ in itertools.groupby(value, key=kind))
+    # Repeated punctuation is meaningful: 212'.0 and 212'''.0 differ.
+    return "".join(
+        key if key in "9a" else "".join(run)
+        for key, run in itertools.groupby(value, key=kind)
+    )
 
 
 def command_rows(args: argparse.Namespace) -> int:
