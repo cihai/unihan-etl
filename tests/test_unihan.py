@@ -127,6 +127,20 @@ def test_datapackage_lists_exported_fields() -> None:
     assert sorted(names) == sorted(constants.INDEX_FIELDS + constants.UNIHAN_FIELDS)
 
 
+@pytest.mark.parametrize("file_name", list(constants.UNIHAN_MANIFEST))
+def test_quick_rows_are_well_formed(file_name: str) -> None:
+    """Each quick row holds a code point, a field of its file, and a value."""
+    lines = (QUICK_FIXTURE_PATH / file_name).read_text(encoding="utf-8").splitlines()
+
+    for line in filter(None, lines):
+        if line.startswith("#"):
+            continue
+        ucn, field, value = line.split("\t")
+        assert re.fullmatch(r"U\+[0-9A-F]{4,6}", ucn), line
+        assert field in constants.UNIHAN_MANIFEST[file_name], line
+        assert value, line
+
+
 @pytest.mark.parametrize("field", ["kCihaiT", "kRSUnicode", "kTotalStrokes"])
 def test_export_field_alone(tmp_path: pathlib.Path, field: str) -> None:
     """A field requested on its own is read from the file Unicode puts it in."""

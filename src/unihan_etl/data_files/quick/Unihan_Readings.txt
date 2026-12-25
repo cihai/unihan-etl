@@ -588,7 +588,7 @@ U+4E0B	kJapanese	カ ゲ ア した しも もと さげる さがる くだる 
 U+53CD	kJapanese	ハン ホン タン ヘン ベン そる そらす かえす かえって かえる そむく たん
 U+6035	kJapanese	ジュツ チュツ シュツ キツ ジュチ シュチ キチ いざなう いざなわれる いたむ おそれる かなしむ はしる
 U+660E	kJapanese	メイ ミョウ ミン ベイ ボウ あかり あかるい あかるむ あからむ あきらか あける あく あくる あかす ひかり
-kJapanese	シャク タク トウ ドウ ジョウ ニョウ ショク ゾク うるおう しなやか どろ ぬかる ぬれる やわらかい やわらぐ
+U+6DD6	kJapanese	シャク タク トウ ドウ ジョウ ニョウ ショク ゾク うるおう しなやか どろ ぬかる ぬれる やわらかい やわらぐ
 U+3493	kSMSZD2003Readings	tà粵taat3
 U+4661	kSMSZD2003Readings	kuì粵wai3 huì粵kui2
 U+4E0A	kSMSZD2003Readings	shàng粵soeng6 shàng粵soeng5 shǎng,shàng粵soeng5
