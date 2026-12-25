@@ -62,12 +62,14 @@ def expand_kTotalStrokes(value: list[str]) -> kTotalStrokesDict:
 kAlternateTotalStrokesLiteral = t.Literal[
     "-",  # All
     "B",
+    "G",
     "H",
     "J",
     "K",
     "M",
     "P",
     "S",
+    "T",
     "U",
     "V",
 ]

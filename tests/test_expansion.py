@@ -1968,3 +1968,47 @@ def test_expand_space_list(
     assert item[field] == expected
 
     assert expansion.expand_field(field, fieldval) == expected
+
+
+class ExpandKAlternateTotalStrokesFixture(t.NamedTuple):
+    """Fixture for test_expand_kAlternateTotalStrokes."""
+
+    test_id: str
+    fieldval: str
+    expected: list[dict[str, t.Any]]
+
+
+EXPAND_KALTERNATETOTALSTROKES_FIXTURES: list[ExpandKAlternateTotalStrokesFixture] = [
+    # U+4491	kAlternateTotalStrokes	3:J
+    ExpandKAlternateTotalStrokesFixture(
+        test_id="U+4491",
+        fieldval="3:J",
+        expected=[{"strokes": 3, "sources": ["J"]}],
+    ),
+    # U+4E95	kAlternateTotalStrokes	-
+    ExpandKAlternateTotalStrokesFixture(
+        test_id="U+4E95",
+        fieldval="-",
+        expected=[{"strokes": None, "sources": ["-"]}],
+    ),
+    # Every source letter in the revision 39 syntax. No 17.0 row uses G or T.
+    ExpandKAlternateTotalStrokesFixture(
+        test_id="all-documented-sources",
+        fieldval="10:BGHJKMPSTUV",
+        expected=[{"strokes": 10, "sources": list("BGHJKMPSTUV")}],
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ExpandKAlternateTotalStrokesFixture._fields,
+    EXPAND_KALTERNATETOTALSTROKES_FIXTURES,
+    ids=[f.test_id for f in EXPAND_KALTERNATETOTALSTROKES_FIXTURES],
+)
+def test_expand_kAlternateTotalStrokes(
+    test_id: str,
+    fieldval: str,
+    expected: list[dict[str, t.Any]],
+) -> None:
+    """Test expansion of kAlternateTotalStrokes."""
+    assert expansion.expand_field("kAlternateTotalStrokes", fieldval) == expected
