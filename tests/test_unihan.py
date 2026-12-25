@@ -115,6 +115,18 @@ def test_manifest_matches_quick_header(file_name: str) -> None:
     assert sorted(header) == sorted(constants.UNIHAN_MANIFEST[file_name])
 
 
+def test_datapackage_lists_exported_fields() -> None:
+    """datapackage.json describes each column of a default CSV export, once."""
+    datapackage = json.loads(
+        (pathlib.Path(__file__).parent.parent / "datapackage.json").read_text(
+            encoding="utf-8",
+        ),
+    )
+    names = [f["name"] for f in datapackage["resources"][0]["schema"]["fields"]]
+
+    assert sorted(names) == sorted(constants.INDEX_FIELDS + constants.UNIHAN_FIELDS)
+
+
 @pytest.mark.parametrize("field", ["kCihaiT", "kRSUnicode", "kTotalStrokes"])
 def test_export_field_alone(tmp_path: pathlib.Path, field: str) -> None:
     """A field requested on its own is read from the file Unicode puts it in."""
