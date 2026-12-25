@@ -233,7 +233,7 @@ unihan-etl 0.39.0 updates the bundled UNIHAN field model for Unicode 16.0 and 17
 
 #### Unicode 16.0 and 17.0 field updates (#343)
 
-`kTayNumeric` is now included in the UNIHAN manifest and space-delimited list handling for Unicode 17.0 data. `kStrange` also accepts the `Y` property type introduced for symmetric ideographs in Unicode 16.0.
+`kTayNumeric` is now included in the UNIHAN manifest and space-delimited list handling for Unicode 17.0 data. `kStrange` also accepts the `Y` property type introduced for symmetric ideographs in Unicode 17.0.
 
 The deprecated `kGB7` and `kJa` fields were removed from the manifest and quick fixture data to match Unicode 17.0. See the [Unicode TR38 modification notes](https://www.unicode.org/reports/tr38/#ChronologicalListing) for the upstream field history.
 

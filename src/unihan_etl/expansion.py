@@ -1283,7 +1283,7 @@ kStrangeLiteral = t.Literal[
     # arrangement)
     "U",
     # Category Y = S[Y]mmetric (is symmetric when mirrored or rotated; "Y" used because
-    # "S" was already assigned to Stroke-heavy) - Added in Unicode 16.0
+    # "S" was already assigned to Stroke-heavy) - Added in Unicode 17.0
     "Y",
 ]
 
