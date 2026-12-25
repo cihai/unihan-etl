@@ -21,6 +21,7 @@ if t.TYPE_CHECKING:
 UNIHAN_MANIFEST = {
     "Unihan_DictionaryIndices.txt": (
         "kCheungBauerIndex",
+        "kCihaiT",
         "kCowles",
         "kDaeJaweon",
         "kFennIndex",
@@ -43,7 +44,6 @@ UNIHAN_MANIFEST = {
         "kAlternateTotalStrokes",
         "kCangjie",
         "kCheungBauer",
-        "kCihaiT",
         "kFenn",
         "kFourCornerCode",
         "kGradeLevel",
@@ -52,7 +52,6 @@ UNIHAN_MANIFEST = {
         "kMojiJoho",
         "kPhonetic",
         "kStrange",
-        "kTotalStrokes",
         "kUnihanCore2020",
     ),
     "Unihan_IRGSources.txt": (
@@ -69,6 +68,8 @@ UNIHAN_MANIFEST = {
         "kIRG_USource",
         "kIRG_UKSource",
         "kIRG_VSource",
+        "kRSUnicode",
+        "kTotalStrokes",
     ),
     "Unihan_NumericValues.txt": (
         "kAccountingNumeric",
@@ -103,10 +104,7 @@ UNIHAN_MANIFEST = {
         "kTGH",
         "kXerox",
     ),
-    "Unihan_RadicalStrokeCounts.txt": (
-        "kRSAdobe_Japan1_6",
-        "kRSUnicode",
-    ),
+    "Unihan_RadicalStrokeCounts.txt": ("kRSAdobe_Japan1_6",),
     "Unihan_Readings.txt": (
         "kCantonese",
         "kDefinition",

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import csv
 import dataclasses
 import logging
 import pathlib
+import re
 import shutil
 import typing as t
 from http.client import HTTPMessage
@@ -92,11 +94,43 @@ def test_filter_manifest() -> None:
 def test_get_files() -> None:
     """Test get_files() returns correct files."""
     fields = ["kKorean", "kRSUnicode"]
-    expected = ["Unihan_Readings.txt", "Unihan_RadicalStrokeCounts.txt"]
+    expected = ["Unihan_Readings.txt", "Unihan_IRGSources.txt"]
 
     result = core.get_files(fields)
 
     assert set(result) == set(expected)
+
+
+@pytest.mark.parametrize("file_name", list(constants.UNIHAN_MANIFEST))
+def test_manifest_matches_quick_header(file_name: str) -> None:
+    """Each quick file's header lists the fields the manifest files under it."""
+    header = re.findall(
+        r"^#\t(k\w+)$",
+        (QUICK_FIXTURE_PATH / file_name).read_text(encoding="utf-8"),
+        re.MULTILINE,
+    )
+
+    assert sorted(header) == sorted(constants.UNIHAN_MANIFEST[file_name])
+
+
+@pytest.mark.parametrize("field", ["kCihaiT", "kRSUnicode", "kTotalStrokes"])
+def test_export_field_alone(tmp_path: pathlib.Path, field: str) -> None:
+    """A field requested on its own is read from the file Unicode puts it in."""
+    destination = tmp_path / "unihan.csv"
+
+    Packager(
+        Options(
+            fields=[field],
+            work_dir=QUICK_FIXTURE_PATH,
+            destination=destination,
+        ),
+    ).export()
+
+    with destination.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+
+    assert rows
+    assert all(row[field] for row in rows)
 
 
 def test_download(
@@ -255,6 +289,7 @@ def test_normalize_simple_data_format() -> None:
     """Normalize turns data into simple data format (SDF)."""
     csv_files = [
         QUICK_FIXTURE_PATH / "Unihan_DictionaryLikeData.txt",
+        QUICK_FIXTURE_PATH / "Unihan_IRGSources.txt",
         QUICK_FIXTURE_PATH / "Unihan_Readings.txt",
     ]
 
