@@ -46,8 +46,39 @@ _Add your latest changes from PRs here_
 
 unihan-etl now requires Python 3.11 or newer. Python 3.10 reached end of life in October 2026, and `filelock` releases that fix its published advisories already require Python 3.11. The `xdist` extra therefore installs `filelock` on every supported interpreter, with no Python 3.10 exception.
 
+#### `kLau` exports as a list (#377)
+
+`kLau` holds one or more index numbers from Lau's Cantonese dictionary. JSON, YAML, and Python exports now split them into a list, as they do for other space-delimited fields. CSV exports are unchanged.
+
+```python
+# Before
+{"ucn": "U+34B7", "kLau": "1182 1183"}
+
+# After
+{"ucn": "U+34B7", "kLau": ["1182", "1183"]}
+```
+
+### Fixes
+
+#### JSON and YAML exports write simplified radicals (#377)
+
+A JSON or YAML export that included `kRSUnicode` stopped with an error at the first simplified radical. It now writes the radical's {class}`~unihan_etl.expansion.kRSSimplifiedType` value, such as `"Chinese"`. Python exports still hold the enum member, which now compares equal to that string.
+
+#### `kRSUnicode`, `kTotalStrokes`, and `kCihaiT` export on their own (#377)
+
+Asking for one of these fields by name returned no rows, because unihan-etl looked for it in a file that does not hold it. Each is now read from the file Unicode 17.0 publishes it in, and `unihan-etl fields` names that file.
+
+#### `kAlternateTotalStrokes` accepts G and T sources (#377)
+
+Unicode 17.0 lets this field name the G and T sources. {func}`~unihan_etl.expansion.expand_kAlternateTotalStrokes` now accepts both instead of raising {exc}`AssertionError`.
+
+#### `datapackage.json` lists every exported column (#377)
+
+Seven missing fields are added, and `kJapanese0213`, which is not a UNIHAN field, is removed.
+
 ### Documentation
 
+- The README names Unicode 17.0, the release the exported fields match.
 - {ref}`quickstart` no longer shows a nonexistent `load` subcommand
   and states the correct Python 3.11 minimum.
 - The {ref}`About UNIHAN <unihan>` image renders again, and the
