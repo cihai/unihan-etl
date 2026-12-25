@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import dataclasses
+import json
 import logging
 import pathlib
 import re
@@ -12,6 +13,7 @@ import typing as t
 from http.client import HTTPMessage
 
 import pytest
+import yaml
 
 from unihan_etl import constants, core
 from unihan_etl.__about__ import __version__
@@ -242,6 +244,37 @@ def test_export_format(
     p.export()
     assert data_path / "unihan.json" == p.options.destination
     assert p.options.destination.exists()
+
+
+@pytest.mark.parametrize(
+    ("export_format", "load"),
+    [("json", json.loads), ("yaml", yaml.safe_load)],
+    ids=["json", "yaml"],
+)
+def test_export_expanded_data(
+    tmp_path: pathlib.Path,
+    export_format: t.Literal["json", "yaml"],
+    load: Callable[[str], list[dict[str, t.Any]]],
+) -> None:
+    """Every expanded field can be written, and reads back as plain values."""
+    destination = tmp_path / f"unihan.{export_format}"
+    options = Options(
+        work_dir=QUICK_FIXTURE_PATH,
+        destination=destination,
+        format=export_format,
+    )
+
+    Packager(options).export()
+
+    result = {row["ucn"]: row for row in load(destination.read_text(encoding="utf-8"))}
+    # U+4336	kRSUnicode	120'.3
+    assert result["U+4336"]["kRSUnicode"] == [
+        {"radical": 120, "strokes": 3, "simplified": "Chinese"},
+    ]
+    # U+3491	kRSUnicode	9.13
+    assert result["U+3491"]["kRSUnicode"] == [
+        {"radical": 9, "strokes": 13, "simplified": False},
+    ]
 
 
 def test_extract_zip(

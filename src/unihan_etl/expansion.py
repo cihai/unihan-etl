@@ -1005,7 +1005,7 @@ def expand_kSBGY(value: list[str]) -> list[kSBGYDict]:
     return expanded
 
 
-class kRSSimplifiedType(enum.Enum):
+class kRSSimplifiedType(enum.StrEnum):
     r"""Whether ideograph is a simplified form of a radical.
 
     "The radical is indicated by a number in the range 1-214, followed by an optional
