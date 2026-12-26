@@ -55,10 +55,24 @@ Options(fields=["kIRGKangXi", "kIRGDaeJaweon"])
 Options(fields=["kKangXi", "kDaeJaweon"])
 ```
 
-The replacements have a different shape in JSON, YAML, and Python exports.
-`kKangXi` is a list of positions as text, such as `["0075.010"]`, and
-`kDaeJaweon` is one position instead of a list. A few Kangxi positions also
+In JSON, YAML, and Python exports, `kKangXi` now has the shape `kIRGKangXi`
+had, and `kDaeJaweon` is one position instead of a list. A few Kangxi positions
 differ from the ones `kIRGKangXi` gave.
+
+#### `kKangXi` splits page and position (#381)
+
+`kKangXi` gives a character's place in the Kangxi dictionary. JSON, YAML, and
+Python exports now split it into a page and a position on that page. `virtual`
+is `1` for a character the dictionary does not contain. CSV exports are
+unchanged.
+
+```python
+# Before
+{"ucn": "U+4E00", "kKangXi": ["0075.010"]}
+
+# After
+{"ucn": "U+4E00", "kKangXi": [{"page": 75, "character": 1, "virtual": 0}]}
+```
 
 #### `kGB5` exports as a list (#381)
 
