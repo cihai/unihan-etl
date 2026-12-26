@@ -49,6 +49,15 @@ the fields came from more than one UNIHAN file.
 Row order does not depend on how you order the fields. An export limited with
 `input_files` or `--input-files` still follows the order you list the files in.
 
+### Development
+
+#### Development setup needs Python 3.11.5 (#379)
+
+Installing the development or docs dependencies now needs Python 3.11.5 or
+newer, the oldest version that fixed `soupsieve` releases support. The updated
+`soupsieve` clears its published security advisories. unihan-etl itself still
+supports Python 3.11.
+
 ## unihan-etl 0.44.0 (2026-12-26)
 
 unihan-etl 0.44.0 matches its fields to Unicode 17.0. JSON and YAML exports that include `kRSUnicode` complete again, and `kRSUnicode`, `kTotalStrokes`, and `kCihaiT` return their rows when requested on their own. Before upgrading, check the breaking changes: Python 3.11 is the new minimum, `kLau` exports as a list, and three fields are listed under different UNIHAN files.
