@@ -58,6 +58,20 @@ unihan-etl now requires Python 3.11 or newer. Python 3.10 reached end of life in
 {"ucn": "U+34B7", "kLau": ["1182", "1183"]}
 ```
 
+#### `kCihaiT`, `kRSUnicode`, and `kTotalStrokes` change files (#377)
+
+unihan-etl now lists each field under the file Unicode 17.0 publishes it in: `kCihaiT` in `Unihan_DictionaryIndices.txt`, and `kRSUnicode` and `kTotalStrokes` in `Unihan_IRGSources.txt`. An export limited with `input_files` or `--input-files` now has the columns of the new files.
+
+Asking for one of these fields without its new file raises {exc}`~unihan_etl.core.FieldNotFound`. cihai 0.38.0 and earlier do this for `kCihaiT` by default, so upgrade cihai along with unihan-etl. Exports that read every file are unaffected.
+
+```python
+# Before
+Options(fields=["kTotalStrokes"], input_files=["Unihan_DictionaryLikeData.txt"])
+
+# After
+Options(fields=["kTotalStrokes"], input_files=["Unihan_IRGSources.txt"])
+```
+
 ### Fixes
 
 #### JSON and YAML exports write simplified radicals (#377)
