@@ -1956,6 +1956,22 @@ class ExpandSpaceListFixture(t.NamedTuple):
 
 
 EXPAND_SPACE_LIST_FIXTURES: list[ExpandSpaceListFixture] = [
+    # U+4A9E	kGB5	8771 8772
+    ExpandSpaceListFixture(
+        test_id="kGB5-two-values",
+        ucn="U+4A9E",
+        field="kGB5",
+        fieldval="8771 8772",
+        expected=["8771", "8772"],
+    ),
+    # U+3401	kGB5	1604
+    ExpandSpaceListFixture(
+        test_id="kGB5-one-value",
+        ucn="U+3401",
+        field="kGB5",
+        fieldval="1604",
+        expected=["1604"],
+    ),
     # U+5F01	kJapaneseOldVariant	U+74E3 U+8FA8 U+8FAF
     ExpandSpaceListFixture(
         test_id="kJapaneseOldVariant-several-values",

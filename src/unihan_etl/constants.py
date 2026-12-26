@@ -180,6 +180,7 @@ SPACE_DELIMITED_LIST_FIELDS = (
     "kFenn",
     "kFennIndex",
     "kFourCornerCode",
+    "kGB5",
     "kGSR",
     "kHangul",
     "kHanyuPinlu",
