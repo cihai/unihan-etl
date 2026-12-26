@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import csv
 import dataclasses
+import enum
 import fileinput
 import functools
 import json
@@ -476,8 +477,22 @@ def export_yaml(data: UntypedNormalizedData, destination: StrPath) -> None:
     """Export UNIHAN in YAML format."""
     import yaml
 
+    class ExportDumper(yaml.SafeDumper):
+        """Safe dumper that writes string enum members as their value."""
+
+    ExportDumper.add_multi_representer(
+        enum.StrEnum,
+        lambda dumper, member: dumper.represent_str(member.value),
+    )
+
     with pathlib.Path(destination).open("w", encoding="utf-8") as f:
-        yaml.safe_dump(data, stream=f, allow_unicode=True, default_flow_style=False)
+        yaml.dump(
+            data,
+            stream=f,
+            Dumper=ExportDumper,
+            allow_unicode=True,
+            default_flow_style=False,
+        )
         log.info("Saved output to: %s", destination)
 
 

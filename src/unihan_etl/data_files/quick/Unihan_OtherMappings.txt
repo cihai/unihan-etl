@@ -20,12 +20,17 @@
 #	kGB5
 #	kGB8
 #	kIBMJapan
+#	kJinmeiyoKanji
 #	kJis0
 #	kJis1
 #	kJIS0213
+#	kJoyoKanji
+#	kKoreanEducationHanja
+#	kKoreanName
 #	kMainlandTelegraph
 #	kPseudoGB1
 #	kTaiwanTelegraph
+#	kTGH
 #	kXerox
 #
 # For details on the file format, see http://www.unicode.org/reports/tr38/

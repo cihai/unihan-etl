@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import csv
 import dataclasses
+import json
 import logging
 import pathlib
+import re
 import shutil
 import typing as t
 from http.client import HTTPMessage
 
 import pytest
+import yaml
 
 from unihan_etl import constants, core
 from unihan_etl.__about__ import __version__
@@ -92,11 +96,69 @@ def test_filter_manifest() -> None:
 def test_get_files() -> None:
     """Test get_files() returns correct files."""
     fields = ["kKorean", "kRSUnicode"]
-    expected = ["Unihan_Readings.txt", "Unihan_RadicalStrokeCounts.txt"]
+    expected = ["Unihan_Readings.txt", "Unihan_IRGSources.txt"]
 
     result = core.get_files(fields)
 
     assert set(result) == set(expected)
+
+
+@pytest.mark.parametrize("file_name", list(constants.UNIHAN_MANIFEST))
+def test_manifest_matches_quick_header(file_name: str) -> None:
+    """Each quick file's header lists the fields the manifest files under it."""
+    header = re.findall(
+        r"^#\t(k\w+)$",
+        (QUICK_FIXTURE_PATH / file_name).read_text(encoding="utf-8"),
+        re.MULTILINE,
+    )
+
+    assert sorted(header) == sorted(constants.UNIHAN_MANIFEST[file_name])
+
+
+def test_datapackage_lists_exported_fields() -> None:
+    """datapackage.json describes each column of a default CSV export, once."""
+    datapackage = json.loads(
+        (pathlib.Path(__file__).parent.parent / "datapackage.json").read_text(
+            encoding="utf-8",
+        ),
+    )
+    names = [f["name"] for f in datapackage["resources"][0]["schema"]["fields"]]
+
+    assert sorted(names) == sorted(constants.INDEX_FIELDS + constants.UNIHAN_FIELDS)
+
+
+@pytest.mark.parametrize("file_name", list(constants.UNIHAN_MANIFEST))
+def test_quick_rows_are_well_formed(file_name: str) -> None:
+    """Each quick row holds a code point, a field of its file, and a value."""
+    lines = (QUICK_FIXTURE_PATH / file_name).read_text(encoding="utf-8").splitlines()
+
+    for line in filter(None, lines):
+        if line.startswith("#"):
+            continue
+        ucn, field, value = line.split("\t")
+        assert re.fullmatch(r"U\+[0-9A-F]{4,6}", ucn), line
+        assert field in constants.UNIHAN_MANIFEST[file_name], line
+        assert value, line
+
+
+@pytest.mark.parametrize("field", ["kCihaiT", "kRSUnicode", "kTotalStrokes"])
+def test_export_field_alone(tmp_path: pathlib.Path, field: str) -> None:
+    """A field requested on its own is read from the file Unicode puts it in."""
+    destination = tmp_path / "unihan.csv"
+
+    Packager(
+        Options(
+            fields=[field],
+            work_dir=QUICK_FIXTURE_PATH,
+            destination=destination,
+        ),
+    ).export()
+
+    with destination.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+
+    assert rows
+    assert all(row[field] for row in rows)
 
 
 def test_download(
@@ -210,6 +272,37 @@ def test_export_format(
     assert p.options.destination.exists()
 
 
+@pytest.mark.parametrize(
+    ("export_format", "load"),
+    [("json", json.loads), ("yaml", yaml.safe_load)],
+    ids=["json", "yaml"],
+)
+def test_export_expanded_data(
+    tmp_path: pathlib.Path,
+    export_format: t.Literal["json", "yaml"],
+    load: Callable[[str], list[dict[str, t.Any]]],
+) -> None:
+    """Every expanded field can be written, and reads back as plain values."""
+    destination = tmp_path / f"unihan.{export_format}"
+    options = Options(
+        work_dir=QUICK_FIXTURE_PATH,
+        destination=destination,
+        format=export_format,
+    )
+
+    Packager(options).export()
+
+    result = {row["ucn"]: row for row in load(destination.read_text(encoding="utf-8"))}
+    # U+4336	kRSUnicode	120'.3
+    assert result["U+4336"]["kRSUnicode"] == [
+        {"radical": 120, "strokes": 3, "simplified": "Chinese"},
+    ]
+    # U+3491	kRSUnicode	9.13
+    assert result["U+3491"]["kRSUnicode"] == [
+        {"radical": 9, "strokes": 13, "simplified": False},
+    ]
+
+
 def test_extract_zip(
     unihan_mock_zip: zipfile.ZipFile,
     unihan_mock_zip_path: pathlib.Path,
@@ -255,6 +348,7 @@ def test_normalize_simple_data_format() -> None:
     """Normalize turns data into simple data format (SDF)."""
     csv_files = [
         QUICK_FIXTURE_PATH / "Unihan_DictionaryLikeData.txt",
+        QUICK_FIXTURE_PATH / "Unihan_IRGSources.txt",
         QUICK_FIXTURE_PATH / "Unihan_Readings.txt",
     ]
 

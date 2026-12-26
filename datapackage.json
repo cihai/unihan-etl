@@ -354,6 +354,13 @@
             "format": "default"
           },
           {
+            "name": "kIRG_UKSource",
+            "title": "",
+            "description": "",
+            "type": "string",
+            "format": "default"
+          },
+          {
             "name": "kIRG_USource",
             "title": "",
             "description": "",
@@ -368,7 +375,7 @@
             "format": "default"
           },
           {
-            "name": "kJapanese0213",
+            "name": "kJapanese",
             "title": "",
             "description": "",
             "type": "string",
@@ -396,6 +403,13 @@
             "format": "default"
           },
           {
+            "name": "kJinmeiyoKanji",
+            "title": "",
+            "description": "",
+            "type": "string",
+            "format": "default"
+          },
+          {
             "name": "kJis0",
             "title": "",
             "description": "",
@@ -404,6 +418,13 @@
           },
           {
             "name": "kJis1",
+            "title": "",
+            "description": "",
+            "type": "string",
+            "format": "default"
+          },
+          {
+            "name": "kJoyoKanji",
             "title": "",
             "description": "",
             "type": "string",
@@ -425,6 +446,20 @@
           },
           {
             "name": "kKorean",
+            "title": "",
+            "description": "",
+            "type": "string",
+            "format": "default"
+          },
+          {
+            "name": "kKoreanEducationHanja",
+            "title": "",
+            "description": "",
+            "type": "string",
+            "format": "default"
+          },
+          {
+            "name": "kKoreanName",
             "title": "",
             "description": "",
             "type": "string",
@@ -600,6 +635,13 @@
           },
           {
             "name": "kTayNumeric",
+            "title": "",
+            "description": "",
+            "type": "string",
+            "format": "default"
+          },
+          {
+            "name": "kTGH",
             "title": "",
             "description": "",
             "type": "string",

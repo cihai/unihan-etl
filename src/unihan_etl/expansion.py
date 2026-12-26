@@ -27,6 +27,10 @@ if t.TYPE_CHECKING:
 #: diacritics from kHanyuPinlu
 N_DIACRITICS = "ńňǹ"
 
+#: Accented ``ê`` and ``m`` that kHanyuPinlu's syntax allows and zhon omits. Bare
+#: marks finish readings such as ``ê̄`` and ``m̀``, which have no single code point.
+_E_M_DIACRITICS = "êếềḿ\u0304\u0300\u030c"
+
 
 def expand_kDefinition(value: str) -> list[str]:
     """Expand kDefinition field."""
@@ -62,12 +66,14 @@ def expand_kTotalStrokes(value: list[str]) -> kTotalStrokesDict:
 kAlternateTotalStrokesLiteral = t.Literal[
     "-",  # All
     "B",
+    "G",
     "H",
     "J",
     "K",
     "M",
     "P",
     "S",
+    "T",
     "U",
     "V",
 ]
@@ -877,7 +883,7 @@ def expand_kHanyuPinlu(value: list[str]) -> list[kHanyuPinluDict]:
     """Expand kHanyuPinlu field."""
     pattern = re.compile(
         rf"""
-        (?P<phonetic>[a-z({zhon.pinyin.lowercase}{N_DIACRITICS}]+)
+        (?P<phonetic>[a-z({zhon.pinyin.lowercase}{N_DIACRITICS}{_E_M_DIACRITICS}]+)
         \((?P<frequency>[0-9]+)\)
     """,
         re.VERBOSE,
@@ -1005,7 +1011,7 @@ def expand_kSBGY(value: list[str]) -> list[kSBGYDict]:
     return expanded
 
 
-class kRSSimplifiedType(enum.Enum):
+class kRSSimplifiedType(enum.StrEnum):
     r"""Whether ideograph is a simplified form of a radical.
 
     "The radical is indicated by a number in the range 1-214, followed by an optional
@@ -1281,7 +1287,7 @@ kStrangeLiteral = t.Literal[
     # arrangement)
     "U",
     # Category Y = S[Y]mmetric (is symmetric when mirrored or rotated; "Y" used because
-    # "S" was already assigned to Stroke-heavy) - Added in Unicode 16.0
+    # "S" was already assigned to Stroke-heavy) - Added in Unicode 17.0
     "Y",
 ]
 

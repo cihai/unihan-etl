@@ -703,8 +703,38 @@ def run_tests(root: pathlib.Path, archive: pathlib.Path) -> tuple[int, list[str]
     return ran.returncode, lines or output[-1:]
 
 
+def drop_field(root: pathlib.Path, field: str) -> None:
+    """Remove ``field`` from every list of fields in the copy at ``root``.
+
+    Some tests only check that these lists agree with each other. They still
+    pass here, so a failure comes from a test of the field itself.
+    """
+    source = root / "src" / "unihan_etl" / "constants.py"
+    text, dropped = re.subn(
+        rf'"{re.escape(field)}",',
+        "",
+        source.read_text(encoding="utf-8"),
+    )
+    if not dropped:
+        msg = f"{field} is not in constants.py"
+        raise DriverError(msg)
+    source.write_text(text, encoding="utf-8")
+
+    listed = re.compile(rf"(#|U\+[0-9A-F]+)\t{re.escape(field)}\s")
+    for quick in (root / QUICK.relative_to(REPO)).glob("*.txt"):
+        lines = quick.read_text(encoding="utf-8").splitlines(keepends=True)
+        kept = "".join(line for line in lines if not listed.match(line))
+        quick.write_text(kept, encoding="utf-8")
+
+    descriptor = root / "datapackage.json"
+    package = json.loads(descriptor.read_text(encoding="utf-8"))
+    schema = package["resources"][0]["schema"]
+    schema["fields"] = [f for f in schema["fields"] if f["name"] != field]
+    descriptor.write_text(json.dumps(package), encoding="utf-8")
+
+
 def command_bite(args: argparse.Namespace) -> int:
-    """Drop a field from ``constants.py`` in a copy and expect tests to fail."""
+    """Remove a field in a copy and expect tests to fail."""
     listing = subprocess.run(
         ["git", "ls-files", "-z", "-co", "--exclude-standard"],
         cwd=REPO,
@@ -721,17 +751,7 @@ def command_bite(args: argparse.Namespace) -> int:
                 target = root / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((REPO / name).read_bytes())
-        source = roots[1] / "src" / "unihan_etl" / "constants.py"
-        text, dropped = re.subn(
-            rf'^ *"{re.escape(args.field)}",\n',
-            "",
-            source.read_text(encoding="utf-8"),
-            flags=re.MULTILINE,
-        )
-        if not dropped:
-            msg = f"{args.field} is not in constants.py"
-            raise DriverError(msg)
-        source.write_text(text, encoding="utf-8")
+        drop_field(roots[1], args.field)
         with concurrent.futures.ThreadPoolExecutor() as pool:
             (base, base_lines), (code, lines) = pool.map(
                 run_tests,

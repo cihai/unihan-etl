@@ -46,8 +46,57 @@ _Add your latest changes from PRs here_
 
 unihan-etl now requires Python 3.11 or newer. Python 3.10 reached end of life in October 2026, and `filelock` releases that fix its published advisories already require Python 3.11. The `xdist` extra therefore installs `filelock` on every supported interpreter, with no Python 3.10 exception.
 
+#### `kLau` exports as a list (#377)
+
+`kLau` holds one or more index numbers from Lau's Cantonese dictionary. JSON, YAML, and Python exports now split them into a list, as they do for other space-delimited fields. CSV exports are unchanged.
+
+```python
+# Before
+{"ucn": "U+34B7", "kLau": "1182 1183"}
+
+# After
+{"ucn": "U+34B7", "kLau": ["1182", "1183"]}
+```
+
+#### `kCihaiT`, `kRSUnicode`, and `kTotalStrokes` change files (#377)
+
+unihan-etl now lists each field under the file Unicode 17.0 publishes it in: `kCihaiT` in `Unihan_DictionaryIndices.txt`, and `kRSUnicode` and `kTotalStrokes` in `Unihan_IRGSources.txt`. An export limited with `input_files` or `--input-files` now has the columns of the new files.
+
+Asking for one of these fields without its new file raises {exc}`~unihan_etl.core.FieldNotFound`. cihai 0.38.0 and earlier do this for `kCihaiT` by default, so upgrade cihai along with unihan-etl. Exports that read every file are unaffected.
+
+```python
+# Before
+Options(fields=["kTotalStrokes"], input_files=["Unihan_DictionaryLikeData.txt"])
+
+# After
+Options(fields=["kTotalStrokes"], input_files=["Unihan_IRGSources.txt"])
+```
+
+### Fixes
+
+#### JSON and YAML exports write simplified radicals (#377)
+
+A JSON or YAML export that included `kRSUnicode` stopped with an error at the first simplified radical. It now writes the radical's {class}`~unihan_etl.expansion.kRSSimplifiedType` value, such as `"Chinese"`. Python exports still hold the enum member, which now compares equal to that string.
+
+#### `kRSUnicode`, `kTotalStrokes`, and `kCihaiT` export on their own (#377)
+
+Asking for one of these fields by name returned no rows, because unihan-etl looked for it in a file that does not hold it. Each is now read from the file Unicode 17.0 publishes it in, and `unihan-etl fields` names that file.
+
+#### `kAlternateTotalStrokes` accepts G and T sources (#377)
+
+Unicode 17.0 lets this field name the G and T sources. {func}`~unihan_etl.expansion.expand_kAlternateTotalStrokes` now accepts both instead of raising {exc}`AssertionError`.
+
+#### `kHanyuPinlu` accepts accented `ê` and `m` (#377)
+
+This field's syntax allows readings such as `ế` and `ḿ`. {func}`~unihan_etl.expansion.expand_kHanyuPinlu` now accepts them instead of raising {exc}`AssertionError`. No Unicode 17.0 value uses one, so current exports are unchanged.
+
+#### `datapackage.json` lists every exported column (#377)
+
+Seven missing fields are added, and `kJapanese0213`, which is not a UNIHAN field, is removed.
+
 ### Documentation
 
+- The README names Unicode 17.0, the release the exported fields match.
 - {ref}`quickstart` no longer shows a nonexistent `load` subcommand
   and states the correct Python 3.11 minimum.
 - The {ref}`About UNIHAN <unihan>` image renders again, and the
@@ -233,7 +282,7 @@ unihan-etl 0.39.0 updates the bundled UNIHAN field model for Unicode 16.0 and 17
 
 #### Unicode 16.0 and 17.0 field updates (#343)
 
-`kTayNumeric` is now included in the UNIHAN manifest and space-delimited list handling for Unicode 17.0 data. `kStrange` also accepts the `Y` property type introduced for symmetric ideographs in Unicode 16.0.
+`kTayNumeric` is now included in the UNIHAN manifest and space-delimited list handling for Unicode 17.0 data. `kStrange` also accepts the `Y` property type introduced for symmetric ideographs in Unicode 17.0.
 
 The deprecated `kGB7` and `kJa` fields were removed from the manifest and quick fixture data to match Unicode 17.0. See the [Unicode TR38 modification notes](https://www.unicode.org/reports/tr38/#ChronologicalListing) for the upstream field history.
 
