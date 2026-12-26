@@ -28,21 +28,23 @@ $ pipx install --suffix=@next unihan-etl --pip-args '\--pre' --force
 
 Then run `unihan-etl@next`.
 
-## unihan-etl 0.44.x (unreleased)
+## unihan-etl 0.45.x (unreleased)
 
 <!-- KEEP THIS PLACEHOLDER - DO NOT REMOVE OR MODIFY THIS LINE -->
 _Notes on the upcoming release will go here._
 <!-- END PLACEHOLDER - ADD NEW CHANGELOG ENTRIES BELOW THIS LINE -->
 
-The Python API describes every dictionary position for a Hanyu or XHC reading. The Cheung-Bauer and Fenn index expansion functions return records with integer `page` and `character` fields. ([#371](https://github.com/cihai/unihan-etl/pull/371))
-
 <!-- Maintainers, insert changes / features for the next release here -->
 
 _Add your latest changes from PRs here_
 
+## unihan-etl 0.44.0 (2026-12-26)
+
+unihan-etl 0.44.0 matches its fields to Unicode 17.0. JSON and YAML exports that include `kRSUnicode` complete again, and `kRSUnicode`, `kTotalStrokes`, and `kCihaiT` return their rows when requested on their own. Before upgrading, check the breaking changes: Python 3.11 is the new minimum, `kLau` exports as a list, and three fields are listed under different UNIHAN files.
+
 ### Breaking changes
 
-#### Python 3.11 is now the minimum
+#### Python 3.11 is now the minimum (#368)
 
 unihan-etl now requires Python 3.11 or newer. Python 3.10 reached end of life in October 2026, and `filelock` releases that fix its published advisories already require Python 3.11. The `xdist` extra therefore installs `filelock` on every supported interpreter, with no Python 3.10 exception.
 
@@ -90,6 +92,10 @@ Unicode 17.0 lets this field name the G and T sources. {func}`~unihan_etl.expans
 
 This field's syntax allows readings such as `ế` and `ḿ`. {func}`~unihan_etl.expansion.expand_kHanyuPinlu` now accepts them instead of raising {exc}`AssertionError`. No Unicode 17.0 value uses one, so current exports are unchanged.
 
+#### Type hints match the expanded readings (#371)
+
+The records from {func}`~unihan_etl.expansion.expand_kHanyuPinyin` and {func}`~unihan_etl.expansion.expand_kXHC1983` are now typed as holding a list of dictionary positions, which is what they return. {func}`~unihan_etl.expansion.expand_kCheungBauerIndex` is typed as returning only records with `page` and `character`. Exported values are unchanged.
+
 #### `datapackage.json` lists every exported column (#377)
 
 Seven missing fields are added, and `kJapanese0213`, which is not a UNIHAN field, is removed.
@@ -107,11 +113,11 @@ Seven missing fields are added, and `kJapanese0213`, which is not a UNIHAN field
 
 ### Development
 
-#### CI actions updated to current majors
+#### CI covers Python 3.15 on current action majors
 
-Workflow actions moved to their current major releases: `actions/checkout` v7,
-`actions/cache` v6, `astral-sh/setup-uv` v9.0.0, `codecov/codecov-action` v7,
-and `dorny/paths-filter` v4. Workflow behavior is unchanged, though setup-uv no
+The test matrix adds Python 3.15. Workflow actions moved to their current major
+releases: `actions/checkout` v7, `actions/cache` v6, `astral-sh/setup-uv` v10,
+`codecov/codecov-action` v7, and `dorny/paths-filter` v4. setup-uv no
 longer prunes the uv cache, so the first run after this repopulates it.
 
 #### Class fields describe themselves in the API reference (#362)
@@ -121,10 +127,14 @@ expansion, and export surface now say what each one holds. They previously
 reached the rendered API reference as "Alias for field number 0" or as a
 bare name carrying only its type.
 
-#### Lint floor moved to ruff 0.16 (#364)
+#### ty replaces mypy for type checks (#371)
 
-Minimum `ruff>=0.16.0` (was unpinned). 0.16.0 stabilizes
-`none-not-at-end-of-union` (`RUF036`) out of preview, and starts formatting
+`uv run ty check .` is the type-checking gate locally and in CI.
+
+#### Lint floor moved to ruff 0.17 (#364)
+
+Minimum `ruff>=0.17.8` (was unpinned). ruff 0.16.0 stabilized
+`none-not-at-end-of-union` (`RUF036`) out of preview and started formatting
 Python code blocks inside Markdown, so `ruff format` now covers the docs tree
 alongside `src/` and `tests/`.
 
