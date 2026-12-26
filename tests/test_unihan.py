@@ -103,14 +103,6 @@ def test_get_files() -> None:
     assert set(result) == set(expected)
 
 
-def test_get_files_keeps_manifest_order() -> None:
-    """get_files() lists files in manifest order, however fields are ordered.
-
-    Exported rows follow the order files are read in.
-    """
-    assert core.get_files(constants.UNIHAN_FIELDS[::-1]) == constants.UNIHAN_FILES
-
-
 @pytest.mark.parametrize("file_name", list(constants.UNIHAN_MANIFEST))
 def test_manifest_matches_quick_header(file_name: str) -> None:
     """Each quick file's header lists the fields the manifest files under it."""
@@ -309,6 +301,23 @@ def test_export_expanded_data(
     assert result["U+3491"]["kRSUnicode"] == [
         {"radical": 9, "strokes": 13, "simplified": False},
     ]
+
+
+def test_export_chosen_fields_keeps_row_order(tmp_path: pathlib.Path) -> None:
+    """Rows follow the default export's order, however fields are ordered."""
+    options = Options(
+        work_dir=QUICK_FIXTURE_PATH,
+        destination=tmp_path / "unihan.{ext}",
+        format="python",
+    )
+    chosen = dataclasses.replace(options, fields=constants.UNIHAN_FIELDS[::-1])
+
+    expected = Packager(options).export()
+    result = Packager(chosen).export()
+
+    assert expected is not None
+    assert result is not None
+    assert [row["ucn"] for row in result] == [row["ucn"] for row in expected]
 
 
 def test_extract_zip(
