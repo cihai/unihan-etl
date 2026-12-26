@@ -103,6 +103,14 @@ def test_get_files() -> None:
     assert set(result) == set(expected)
 
 
+def test_get_files_keeps_manifest_order() -> None:
+    """get_files() lists files in manifest order, however fields are ordered.
+
+    Exported rows follow the order files are read in.
+    """
+    assert core.get_files(constants.UNIHAN_FIELDS[::-1]) == constants.UNIHAN_FILES
+
+
 @pytest.mark.parametrize("file_name", list(constants.UNIHAN_MANIFEST))
 def test_manifest_matches_quick_header(file_name: str) -> None:
     """Each quick file's header lists the fields the manifest files under it."""
