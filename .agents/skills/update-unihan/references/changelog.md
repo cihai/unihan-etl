@@ -40,11 +40,14 @@ Unicode 16.0 marks a second non-Chinese simplified radical with three apostrophe
 
 ## README
 
-Change the version, date, and revision together. Name the unihan-etl version
-from the unreleased heading in `CHANGES`:
+Change the version, release date, and revision together. Take the release date
+from the version's own page, such as
+<https://www.unicode.org/versions/Unicode16.0.0/>; the date at the top of TR38
+belongs to the revision, not the release. Name the unihan-etl version from the
+unreleased heading in `CHANGES`:
 
 ```markdown
-As of v0.35.0, unihan-etl is compatible with UNIHAN Version 16.0.0 ([released on 2024-07-31, revision 37](https://www.unicode.org/reports/tr38/tr38-37.html#Modifications)).
+As of v0.35.0, unihan-etl is compatible with UNIHAN Version 16.0.0, released on 2024-09-10 ([TR38 revision 37](https://www.unicode.org/reports/tr38/tr38-37.html#Modifications)).
 ```
 
 ## What to copy
