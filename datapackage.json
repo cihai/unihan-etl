@@ -277,21 +277,7 @@
             "format": "default"
           },
           {
-            "name": "kIRGDaeJaweon",
-            "title": "",
-            "description": "",
-            "type": "string",
-            "format": "default"
-          },
-          {
             "name": "kIRGHanyuDaZidian",
-            "title": "",
-            "description": "",
-            "type": "string",
-            "format": "default"
-          },
-          {
-            "name": "kIRGKangXi",
             "title": "",
             "description": "",
             "type": "string",
@@ -390,6 +376,20 @@
           },
           {
             "name": "kJapaneseKun",
+            "title": "",
+            "description": "",
+            "type": "string",
+            "format": "default"
+          },
+          {
+            "name": "kJapaneseNewVariant",
+            "title": "",
+            "description": "",
+            "type": "string",
+            "format": "default"
+          },
+          {
+            "name": "kJapaneseOldVariant",
             "title": "",
             "description": "",
             "type": "string",

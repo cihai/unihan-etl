@@ -851,46 +851,6 @@ def test_expand_kIICore(
     assert item["kIICore"] == expected
 
 
-class ExpandKIRGDaeJaweonFixture(t.NamedTuple):
-    """Fixture for test_expand_kIRGDaeJaweon."""
-
-    test_id: str
-    ucn: str
-    expected: list[dict[str, int]]
-
-
-EXPAND_KIRGDAE_JAWEON_FIXTURES: list[ExpandKIRGDaeJaweonFixture] = [
-    # U+4E07  kIRGDaeJaweon   0137.070
-    ExpandKIRGDaeJaweonFixture(
-        test_id="U+4E07",
-        ucn="U+4E07",
-        expected=[{"page": 137, "character": 7, "virtual": 0}],
-    ),
-    # U+4E37  kIRGDaeJaweon   0162.211
-    ExpandKIRGDaeJaweonFixture(
-        test_id="U+4E37",
-        ucn="U+4E37",
-        expected=[{"page": 162, "character": 21, "virtual": 1}],
-    ),
-]
-
-
-@pytest.mark.parametrize(
-    ExpandKIRGDaeJaweonFixture._fields,
-    EXPAND_KIRGDAE_JAWEON_FIXTURES,
-    ids=[f.test_id for f in EXPAND_KIRGDAE_JAWEON_FIXTURES],
-)
-def test_expand_kIRGDaeJaweon(
-    unihan_quick_expanded_data: ExpandedData,
-    test_id: str,
-    ucn: str,
-    expected: list[dict[str, int]],
-) -> None:
-    """Test expansion of kIRGDaeJaweon."""
-    item = next(i for i in unihan_quick_expanded_data if i["ucn"] == ucn)
-    assert item["kIRGDaeJaweon"] == expected
-
-
 class ExpandKFennFixture(t.NamedTuple):
     """Fixture for test_expand_kFenn."""
 
@@ -1809,50 +1769,60 @@ def test_expand_kFennIndex(
     assert expansion.expand_field("kFennIndex", fieldval) == expected
 
 
-class ExpandKIRGKangXiFixture(t.NamedTuple):
-    """Fixture for test_expand_kIRGKangXi."""
+class ExpandKKangXiFixture(t.NamedTuple):
+    """Fixture for test_expand_kKangXi."""
 
     test_id: str
     ucn: str
     fieldval: str
-    expected: ExpandedData
+    expected: list[dict[str, int]]
 
 
-EXPAND_KIRGKANG_XI_FIXTURES: list[ExpandKIRGKangXiFixture] = [
-    # U+34AD      kIRGKangXi      0125.190
-    ExpandKIRGKangXiFixture(
-        test_id="U+34AD",
+EXPAND_KKANG_XI_FIXTURES: list[ExpandKKangXiFixture] = [
+    # U+34AD	kKangXi	0125.190
+    ExpandKKangXiFixture(
+        test_id="printed",
         ucn="U+34AD",
         fieldval="0125.190",
         expected=[{"page": 125, "character": 19, "virtual": 0}],
     ),
-    # U+34AE      kIRGKangXi      0125.201
-    ExpandKIRGKangXiFixture(
-        test_id="U+34AE",
+    # U+34AE	kKangXi	0125.201
+    ExpandKKangXiFixture(
+        test_id="virtual",
         ucn="U+34AE",
         fieldval="0125.201",
         expected=[{"page": 125, "character": 20, "virtual": 1}],
+    ),
+    # U+5173	kKangXi	0127.070 0879.050
+    ExpandKKangXiFixture(
+        test_id="two_positions",
+        ucn="U+5173",
+        fieldval="0127.070 0879.050",
+        expected=[
+            {"page": 127, "character": 7, "virtual": 0},
+            {"page": 879, "character": 5, "virtual": 0},
+        ],
     ),
 ]
 
 
 @pytest.mark.parametrize(
-    ExpandKIRGKangXiFixture._fields,
-    EXPAND_KIRGKANG_XI_FIXTURES,
-    ids=[f.test_id for f in EXPAND_KIRGKANG_XI_FIXTURES],
+    ExpandKKangXiFixture._fields,
+    EXPAND_KKANG_XI_FIXTURES,
+    ids=[f.test_id for f in EXPAND_KKANG_XI_FIXTURES],
 )
-def test_expand_kIRGKangXi(
+def test_expand_kKangXi(
     unihan_quick_expanded_data: ExpandedData,
     test_id: str,
     ucn: str,
     fieldval: str,
-    expected: ExpandedData,
+    expected: list[dict[str, int]],
 ) -> None:
-    """Tests for expansion of kIRGKangXi."""
+    """Each position splits into a page, a character and a virtual flag."""
     item = next(i for i in unihan_quick_expanded_data if i["ucn"] == ucn)
-    assert item["kIRGKangXi"] == expected
+    assert item["kKangXi"] == expected
 
-    assert expansion.expand_field("kIRGKangXi", fieldval) == expected
+    assert expansion.expand_field("kKangXi", fieldval) == expected
 
 
 class ExpandKCCCIIFixture(t.NamedTuple):
@@ -1956,6 +1926,38 @@ class ExpandSpaceListFixture(t.NamedTuple):
 
 
 EXPAND_SPACE_LIST_FIXTURES: list[ExpandSpaceListFixture] = [
+    # U+4A9E	kGB5	8771 8772
+    ExpandSpaceListFixture(
+        test_id="kGB5-two-values",
+        ucn="U+4A9E",
+        field="kGB5",
+        fieldval="8771 8772",
+        expected=["8771", "8772"],
+    ),
+    # U+3401	kGB5	1604
+    ExpandSpaceListFixture(
+        test_id="kGB5-one-value",
+        ucn="U+3401",
+        field="kGB5",
+        fieldval="1604",
+        expected=["1604"],
+    ),
+    # U+5F01	kJapaneseOldVariant	U+74E3 U+8FA8 U+8FAF
+    ExpandSpaceListFixture(
+        test_id="kJapaneseOldVariant-several-values",
+        ucn="U+5F01",
+        field="kJapaneseOldVariant",
+        fieldval="U+74E3 U+8FA8 U+8FAF",
+        expected=["U+74E3", "U+8FA8", "U+8FAF"],
+    ),
+    # U+4E57	kJapaneseOldVariant	U+4E58
+    ExpandSpaceListFixture(
+        test_id="kJapaneseOldVariant-one-value",
+        ucn="U+4E57",
+        field="kJapaneseOldVariant",
+        fieldval="U+4E58",
+        expected=["U+4E58"],
+    ),
     # U+34B7	kLau	1182 1183
     ExpandSpaceListFixture(
         test_id="kLau-two-values",

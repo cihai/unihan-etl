@@ -79,6 +79,8 @@ def test_filter_manifest() -> None:
     """Test filter_manifest() returns correct files."""
     expected = {
         "Unihan_Variants.txt": [
+            "kJapaneseNewVariant",
+            "kJapaneseOldVariant",
             "kSemanticVariant",
             "kSimplifiedVariant",
             "kSpecializedSemanticVariant",
@@ -300,6 +302,21 @@ def test_export_expanded_data(
     # U+3491	kRSUnicode	9.13
     assert result["U+3491"]["kRSUnicode"] == [
         {"radical": 9, "strokes": 13, "simplified": False},
+    ]
+
+
+def test_export_field_without_delimiter(tmp_path: pathlib.Path) -> None:
+    """A field holding one value per character exports text, not a list."""
+    options = Options(
+        fields=["kJapaneseNewVariant"],
+        work_dir=QUICK_FIXTURE_PATH,
+        destination=tmp_path / "unihan.{ext}",
+        format="python",
+    )
+
+    # U+4E58	kJapaneseNewVariant	U+4E57
+    assert Packager(options).export() == [
+        {"char": "乘", "ucn": "U+4E58", "kJapaneseNewVariant": "U+4E57"},
     ]
 
 

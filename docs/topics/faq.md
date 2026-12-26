@@ -16,3 +16,7 @@ some fields multi-valued for future use.
 
 unihan-etl handles these fields consistently, following the documentation
 in the database.
+
+Unicode can also narrow a field later. Version 18.0 documents 23 fields, such
+as `kMatthews`, as holding one value where earlier versions allowed several.
+unihan-etl still exports them as lists, so code that reads them keeps working.

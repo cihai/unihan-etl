@@ -38,6 +38,72 @@ _Notes on the upcoming release will go here._
 
 _Add your latest changes from PRs here_
 
+### Breaking changes
+
+#### `kIRGKangXi` and `kIRGDaeJaweon` removed (#381)
+
+Unicode 18.0
+[removed both fields](https://www.unicode.org/L2/L2025/25226.htm#185-C14), so
+asking for either one now raises {exc}`~unihan_etl.core.FieldNotFound`. Use
+`kKangXi` and `kDaeJaweon`, which cover every character the removed fields did:
+
+```python
+# Before
+Options(fields=["kIRGKangXi", "kIRGDaeJaweon"])
+
+# After
+Options(fields=["kKangXi", "kDaeJaweon"])
+```
+
+In JSON, YAML, and Python exports, `kKangXi` now has the shape `kIRGKangXi`
+had, and `kDaeJaweon` is one position instead of a list. A few Kangxi positions
+differ from the ones `kIRGKangXi` gave.
+
+#### `kKangXi` splits page and position (#381)
+
+`kKangXi` gives a character's place in the Kangxi dictionary. JSON, YAML, and
+Python exports now split it into a page and a position on that page. `virtual`
+is `1` for a character the dictionary does not contain. CSV exports are
+unchanged.
+
+```python
+# Before
+{"ucn": "U+4E00", "kKangXi": ["0075.010"]}
+
+# After
+{"ucn": "U+4E00", "kKangXi": [{"page": 75, "character": 1, "virtual": 0}]}
+```
+
+#### `kGB5` exports as a list (#381)
+
+`kGB5` gives a character's position in the GB/T 13132 character set. Unicode
+18.0 lets it hold more than one. JSON, YAML, and Python exports now split it
+into a list, as they do for other space-delimited fields. CSV exports are
+unchanged.
+
+```python
+# Before
+{"ucn": "U+4A9E", "kGB5": "8771 8772"}
+
+# After
+{"ucn": "U+4A9E", "kGB5": ["8771", "8772"]}
+```
+
+### What's new
+
+#### Old and new Japanese forms of a character (#381)
+
+Exports now include two fields from Unicode 18.0:
+[`kJapaneseNewVariant`](https://www.unicode.org/reports/tr38/tr38-41.html#kJapaneseNewVariant),
+the new Japanese form (shinjitai) of a character, and
+[`kJapaneseOldVariant`](https://www.unicode.org/reports/tr38/tr38-41.html#kJapaneseOldVariant),
+its old forms (kyujitai). A character can have several old forms, so JSON,
+YAML, and Python exports give them as a list:
+
+```json
+{"char": "弁", "ucn": "U+5F01", "kJapaneseOldVariant": ["U+74E3", "U+8FA8", "U+8FAF"]}
+```
+
 ### Fixes
 
 #### Exports of chosen fields list rows in a stable order (#378)
