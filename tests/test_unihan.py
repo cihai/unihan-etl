@@ -80,6 +80,7 @@ def test_filter_manifest() -> None:
     expected = {
         "Unihan_Variants.txt": [
             "kJapaneseNewVariant",
+            "kJapaneseOldVariant",
             "kSemanticVariant",
             "kSimplifiedVariant",
             "kSpecializedSemanticVariant",

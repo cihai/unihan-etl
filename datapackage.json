@@ -403,6 +403,13 @@
             "format": "default"
           },
           {
+            "name": "kJapaneseOldVariant",
+            "title": "",
+            "description": "",
+            "type": "string",
+            "format": "default"
+          },
+          {
             "name": "kJapaneseOn",
             "title": "",
             "description": "",

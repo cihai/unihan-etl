@@ -126,6 +126,7 @@ UNIHAN_MANIFEST = {
     ),
     "Unihan_Variants.txt": (
         "kJapaneseNewVariant",
+        "kJapaneseOldVariant",
         "kSemanticVariant",
         "kSimplifiedVariant",
         "kSpecializedSemanticVariant",
@@ -191,6 +192,7 @@ SPACE_DELIMITED_LIST_FIELDS = (
     "kIRGKangXi",
     "kJapanese",
     "kJapaneseKun",
+    "kJapaneseOldVariant",
     "kJapaneseOn",
     "kJinmeiyoKanji",
     "kJis0",
