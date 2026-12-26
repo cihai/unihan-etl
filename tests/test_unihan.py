@@ -303,6 +303,23 @@ def test_export_expanded_data(
     ]
 
 
+def test_export_chosen_fields_keeps_row_order(tmp_path: pathlib.Path) -> None:
+    """Rows follow the default export's order, however fields are ordered."""
+    options = Options(
+        work_dir=QUICK_FIXTURE_PATH,
+        destination=tmp_path / "unihan.{ext}",
+        format="python",
+    )
+    chosen = dataclasses.replace(options, fields=constants.UNIHAN_FIELDS[::-1])
+
+    expected = Packager(options).export()
+    result = Packager(chosen).export()
+
+    assert expected is not None
+    assert result is not None
+    assert [row["ucn"] for row in result] == [row["ucn"] for row in expected]
+
+
 def test_extract_zip(
     unihan_mock_zip: zipfile.ZipFile,
     unihan_mock_zip_path: pathlib.Path,

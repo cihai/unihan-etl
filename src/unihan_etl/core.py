@@ -74,7 +74,7 @@ def in_fields(
 def filter_manifest(
     files: list[str],
 ) -> UntypedUnihanData:
-    """Return filtered :attr:`~.UNIHAN_MANIFEST` from list of file names."""
+    """Return filtered :data:`~.UNIHAN_MANIFEST` from list of file names."""
     return {f: UNIHAN_MANIFEST[f] for f in files}
 
 
@@ -99,18 +99,16 @@ class FileNotSupported(Exception):
 
 #: Return list of files from list of fields.
 def get_files(fields: Sequence[str]) -> list[str]:
-    """Return list of files required by fields. Simple dependency resolver."""
-    files = set()
-
+    """Return files required by fields, in :data:`~.UNIHAN_MANIFEST` order."""
     for field in fields:
-        if field in UNIHAN_FIELDS:
-            for file_, file_fields in UNIHAN_MANIFEST.items():
-                if any(file_ for h in fields if h in file_fields):
-                    files.add(file_)
-        else:
+        if field not in UNIHAN_FIELDS:
             raise FieldNotFound(str(field))
 
-    return list(files)
+    return [
+        file_
+        for file_, file_fields in UNIHAN_MANIFEST.items()
+        if any(field in file_fields for field in fields)
+    ]
 
 
 DEFAULT_OPTIONS = Options()
