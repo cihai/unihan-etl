@@ -815,6 +815,17 @@ def expand_kDaeJaweon(value: str) -> kDaeJaweonDict:
     )
 
 
+def expand_kKangXi(value: list[str]) -> list[kDaeJaweonDict]:
+    """Expand kKangXi field.
+
+    Examples
+    --------
+    >>> expand_kKangXi(['0075.010'])
+    [{'page': 75, 'character': 1, 'virtual': 0}]
+    """
+    return [expand_kDaeJaweon(v) for v in value]
+
+
 class kFennDict(t.TypedDict):
     """kFenn mapping.
 

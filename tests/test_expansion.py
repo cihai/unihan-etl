@@ -1769,6 +1769,62 @@ def test_expand_kFennIndex(
     assert expansion.expand_field("kFennIndex", fieldval) == expected
 
 
+class ExpandKKangXiFixture(t.NamedTuple):
+    """Fixture for test_expand_kKangXi."""
+
+    test_id: str
+    ucn: str
+    fieldval: str
+    expected: list[dict[str, int]]
+
+
+EXPAND_KKANG_XI_FIXTURES: list[ExpandKKangXiFixture] = [
+    # U+34AD	kKangXi	0125.190
+    ExpandKKangXiFixture(
+        test_id="printed",
+        ucn="U+34AD",
+        fieldval="0125.190",
+        expected=[{"page": 125, "character": 19, "virtual": 0}],
+    ),
+    # U+34AE	kKangXi	0125.201
+    ExpandKKangXiFixture(
+        test_id="virtual",
+        ucn="U+34AE",
+        fieldval="0125.201",
+        expected=[{"page": 125, "character": 20, "virtual": 1}],
+    ),
+    # U+5173	kKangXi	0127.070 0879.050
+    ExpandKKangXiFixture(
+        test_id="two_positions",
+        ucn="U+5173",
+        fieldval="0127.070 0879.050",
+        expected=[
+            {"page": 127, "character": 7, "virtual": 0},
+            {"page": 879, "character": 5, "virtual": 0},
+        ],
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ExpandKKangXiFixture._fields,
+    EXPAND_KKANG_XI_FIXTURES,
+    ids=[f.test_id for f in EXPAND_KKANG_XI_FIXTURES],
+)
+def test_expand_kKangXi(
+    unihan_quick_expanded_data: ExpandedData,
+    test_id: str,
+    ucn: str,
+    fieldval: str,
+    expected: list[dict[str, int]],
+) -> None:
+    """Each position splits into a page, a character and a virtual flag."""
+    item = next(i for i in unihan_quick_expanded_data if i["ucn"] == ucn)
+    assert item["kKangXi"] == expected
+
+    assert expansion.expand_field("kKangXi", fieldval) == expected
+
+
 class ExpandKCCCIIFixture(t.NamedTuple):
     """Fixture for test_expand_kCCCII."""
 
