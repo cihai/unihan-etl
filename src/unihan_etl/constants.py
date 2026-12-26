@@ -125,6 +125,7 @@ UNIHAN_MANIFEST = {
         "kZhuang",
     ),
     "Unihan_Variants.txt": (
+        "kJapaneseNewVariant",
         "kSemanticVariant",
         "kSimplifiedVariant",
         "kSpecializedSemanticVariant",
