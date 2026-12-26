@@ -284,13 +284,6 @@
             "format": "default"
           },
           {
-            "name": "kIRGKangXi",
-            "title": "",
-            "description": "",
-            "type": "string",
-            "format": "default"
-          },
-          {
             "name": "kIRG_GSource",
             "title": "",
             "description": "",

@@ -1769,52 +1769,6 @@ def test_expand_kFennIndex(
     assert expansion.expand_field("kFennIndex", fieldval) == expected
 
 
-class ExpandKIRGKangXiFixture(t.NamedTuple):
-    """Fixture for test_expand_kIRGKangXi."""
-
-    test_id: str
-    ucn: str
-    fieldval: str
-    expected: ExpandedData
-
-
-EXPAND_KIRGKANG_XI_FIXTURES: list[ExpandKIRGKangXiFixture] = [
-    # U+34AD      kIRGKangXi      0125.190
-    ExpandKIRGKangXiFixture(
-        test_id="U+34AD",
-        ucn="U+34AD",
-        fieldval="0125.190",
-        expected=[{"page": 125, "character": 19, "virtual": 0}],
-    ),
-    # U+34AE      kIRGKangXi      0125.201
-    ExpandKIRGKangXiFixture(
-        test_id="U+34AE",
-        ucn="U+34AE",
-        fieldval="0125.201",
-        expected=[{"page": 125, "character": 20, "virtual": 1}],
-    ),
-]
-
-
-@pytest.mark.parametrize(
-    ExpandKIRGKangXiFixture._fields,
-    EXPAND_KIRGKANG_XI_FIXTURES,
-    ids=[f.test_id for f in EXPAND_KIRGKANG_XI_FIXTURES],
-)
-def test_expand_kIRGKangXi(
-    unihan_quick_expanded_data: ExpandedData,
-    test_id: str,
-    ucn: str,
-    fieldval: str,
-    expected: ExpandedData,
-) -> None:
-    """Tests for expansion of kIRGKangXi."""
-    item = next(i for i in unihan_quick_expanded_data if i["ucn"] == ucn)
-    assert item["kIRGKangXi"] == expected
-
-    assert expansion.expand_field("kIRGKangXi", fieldval) == expected
-
-
 class ExpandKCCCIIFixture(t.NamedTuple):
     """Fixture for test_expand_kCCCII."""
 
