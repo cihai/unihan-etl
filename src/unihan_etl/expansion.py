@@ -27,9 +27,8 @@ if t.TYPE_CHECKING:
 #: diacritics from kHanyuPinlu
 N_DIACRITICS = "ńňǹ"
 
-#: Accented ``ê`` and ``m`` that kHanyuPinlu's syntax allows and zhon omits.
-#: The bare macron, grave and caron finish readings such as ``ê̄`` and ``m̀``,
-#: which have no single code point.
+#: Accented ``ê`` and ``m`` that kHanyuPinlu's syntax allows and zhon omits. Bare
+#: marks finish readings such as ``ê̄`` and ``m̀``, which have no single code point.
 _E_M_DIACRITICS = "êếềḿ\u0304\u0300\u030c"
 
 
