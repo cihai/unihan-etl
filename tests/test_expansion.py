@@ -1007,6 +1007,39 @@ def test_expand_kHanyuPinlu(
     assert item["kHanyuPinlu"] == expected
 
 
+class ExpandKHanyuPinluLetterFixture(t.NamedTuple):
+    """Fixture for test_expand_kHanyuPinlu_letters."""
+
+    test_id: str
+    phonetic: str
+
+
+# Readings other 17.0 fields give U+6B38, U+5463 and U+5638. The revision 39
+# kHanyuPinlu syntax allows them too, though no 17.0 kHanyuPinlu row has one.
+EXPAND_KHANYU_PINLU_LETTER_FIXTURES: list[ExpandKHanyuPinluLetterFixture] = [
+    ExpandKHanyuPinluLetterFixture(test_id="e-circumflex", phonetic="\u00ea"),
+    ExpandKHanyuPinluLetterFixture(test_id="e-macron", phonetic="\u00ea\u0304"),
+    ExpandKHanyuPinluLetterFixture(test_id="e-acute", phonetic="\u1ebf"),
+    ExpandKHanyuPinluLetterFixture(test_id="e-caron", phonetic="\u00ea\u030c"),
+    ExpandKHanyuPinluLetterFixture(test_id="e-grave", phonetic="\u1ec1"),
+    ExpandKHanyuPinluLetterFixture(test_id="m-macron", phonetic="m\u0304"),
+    ExpandKHanyuPinluLetterFixture(test_id="m-acute", phonetic="\u1e3f"),
+    ExpandKHanyuPinluLetterFixture(test_id="m-grave", phonetic="m\u0300"),
+]
+
+
+@pytest.mark.parametrize(
+    ExpandKHanyuPinluLetterFixture._fields,
+    EXPAND_KHANYU_PINLU_LETTER_FIXTURES,
+    ids=[f.test_id for f in EXPAND_KHANYU_PINLU_LETTER_FIXTURES],
+)
+def test_expand_kHanyuPinlu_letters(test_id: str, phonetic: str) -> None:
+    """Accented ``ê`` and ``m`` readings expand, as kHanyuPinlu's syntax allows."""
+    assert expansion.expand_field("kHanyuPinlu", f"{phonetic}(48)") == [
+        {"phonetic": phonetic, "frequency": 48},
+    ]
+
+
 class ExpandKHDZRadBreakFixture(t.NamedTuple):
     """Fixture for test_expand_kHDZRadBreak."""
 
