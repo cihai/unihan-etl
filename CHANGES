@@ -72,6 +72,10 @@ Asking for one of these fields by name returned no rows, because unihan-etl look
 
 Unicode 17.0 lets this field name the G and T sources. {func}`~unihan_etl.expansion.expand_kAlternateTotalStrokes` now accepts both instead of raising {exc}`AssertionError`.
 
+#### `kHanyuPinlu` accepts accented `ê` and `m` (#377)
+
+This field's syntax allows readings such as `ế` and `ḿ`. {func}`~unihan_etl.expansion.expand_kHanyuPinlu` now accepts them instead of raising {exc}`AssertionError`. No Unicode 17.0 value uses one, so current exports are unchanged.
+
 #### `datapackage.json` lists every exported column (#377)
 
 Seven missing fields are added, and `kJapanese0213`, which is not a UNIHAN field, is removed.
