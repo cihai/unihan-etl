@@ -131,6 +131,11 @@ unihan_etl = "unihan_etl.pytest_plugin"
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.uv.dependency-groups]
+# Every soupsieve release without known advisories needs Python 3.11.5.
+dev = {requires-python = ">=3.11.5"}
+docs = {requires-python = ">=3.11.5"}
+
 [tool.uv.exclude-newer-package]
 # git-pull packages release in lockstep with their workspaces, so a
 # fresh release blocking on the 3-day cooldown blocks every
