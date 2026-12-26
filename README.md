@@ -11,7 +11,7 @@ exporting to CSV, JSON, or YAML.
 unihan-etl is a component of the [cihai](https://cihai.git-pull.com) suite of CJK related projects. For a similar
 tool, see [libUnihan](http://libunihan.sourceforge.net/).
 
-As of v0.44.0, unihan-etl is compatible with UNIHAN Version 17.0.0, released on 2025-09-09 ([TR38 revision 39](https://www.unicode.org/reports/tr38/tr38-39.html#Modifications)).
+As of v0.45.0, unihan-etl is compatible with UNIHAN Version 18.0.0, released on 2026-09-16 ([TR38 revision 41](https://www.unicode.org/reports/tr38/tr38-41.html#Modifications)).
 
 ## The UNIHAN database
 
