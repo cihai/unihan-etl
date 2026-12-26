@@ -851,46 +851,6 @@ def test_expand_kIICore(
     assert item["kIICore"] == expected
 
 
-class ExpandKIRGDaeJaweonFixture(t.NamedTuple):
-    """Fixture for test_expand_kIRGDaeJaweon."""
-
-    test_id: str
-    ucn: str
-    expected: list[dict[str, int]]
-
-
-EXPAND_KIRGDAE_JAWEON_FIXTURES: list[ExpandKIRGDaeJaweonFixture] = [
-    # U+4E07  kIRGDaeJaweon   0137.070
-    ExpandKIRGDaeJaweonFixture(
-        test_id="U+4E07",
-        ucn="U+4E07",
-        expected=[{"page": 137, "character": 7, "virtual": 0}],
-    ),
-    # U+4E37  kIRGDaeJaweon   0162.211
-    ExpandKIRGDaeJaweonFixture(
-        test_id="U+4E37",
-        ucn="U+4E37",
-        expected=[{"page": 162, "character": 21, "virtual": 1}],
-    ),
-]
-
-
-@pytest.mark.parametrize(
-    ExpandKIRGDaeJaweonFixture._fields,
-    EXPAND_KIRGDAE_JAWEON_FIXTURES,
-    ids=[f.test_id for f in EXPAND_KIRGDAE_JAWEON_FIXTURES],
-)
-def test_expand_kIRGDaeJaweon(
-    unihan_quick_expanded_data: ExpandedData,
-    test_id: str,
-    ucn: str,
-    expected: list[dict[str, int]],
-) -> None:
-    """Test expansion of kIRGDaeJaweon."""
-    item = next(i for i in unihan_quick_expanded_data if i["ucn"] == ucn)
-    assert item["kIRGDaeJaweon"] == expected
-
-
 class ExpandKFennFixture(t.NamedTuple):
     """Fixture for test_expand_kFenn."""
 

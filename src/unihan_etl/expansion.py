@@ -820,11 +820,6 @@ def expand_kIRGKangXi(value: list[str]) -> list[kDaeJaweonDict]:
     return [expand_kDaeJaweon(v) for v in value]
 
 
-def expand_kIRGDaeJaweon(value: list[str]) -> list[kDaeJaweonDict]:
-    """Expand kIRGDaeJaweon field."""
-    return [expand_kDaeJaweon(v) for v in value]
-
-
 class kFennDict(t.TypedDict):
     """kFenn mapping.
 
