@@ -28,7 +28,7 @@ $ pipx install --suffix=@next unihan-etl --pip-args '\--pre' --force
 
 Then run `unihan-etl@next`.
 
-## unihan-etl 0.45.x (unreleased)
+## unihan-etl 0.46.x (unreleased)
 
 <!-- KEEP THIS PLACEHOLDER - DO NOT REMOVE OR MODIFY THIS LINE -->
 _Notes on the upcoming release will go here._
@@ -37,6 +37,14 @@ _Notes on the upcoming release will go here._
 <!-- Maintainers, insert changes / features for the next release here -->
 
 _Add your latest changes from PRs here_
+
+## unihan-etl 0.45.0 (2026-12-26)
+
+unihan-etl 0.45.0 matches its fields to Unicode 18.0. Two new fields give the
+old and new Japanese forms of a character, and exports of chosen fields list
+their rows in the same order every time. Before upgrading, check the breaking
+changes: `kIRGKangXi` and `kIRGDaeJaweon` are removed, and `kKangXi` and `kGB5`
+have a new shape in JSON, YAML, and Python exports.
 
 ### Breaking changes
 
